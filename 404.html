@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PikachuProxy</title>
+  <meta name="description" content="PikachuProxy - a fast, modern web proxy and games hub. No ads.">
+  <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23f7d346' stroke='%23111' stroke-width='6'/%3E%3Ccircle cx='35' cy='42' r='6' fill='%23111'/%3E%3Ccircle cx='65' cy='42' r='6' fill='%23111'/%3E%3Ccircle cx='23' cy='58' r='8' fill='%23ff5a5a' opacity='.9'/%3E%3Ccircle cx='77' cy='58' r='8' fill='%23ff5a5a' opacity='.9'/%3E%3Cpath d='M38 66 Q50 76 62 66' fill='none' stroke='%23111' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='50,6 44,22 56,22' fill='%23111'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <div id="app" class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand" onclick="showPage('home')" title="PikachuProxy">
+        <div class="brand-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PikachuProxy logo">
+            <defs>
+              <linearGradient id="boltG" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:var(--accent);stop-opacity:1" />
+                <stop offset="100%" style="stop-color:var(--accent2);stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="44" fill="var(--accent)" opacity="0.18"/>
+            <circle cx="50" cy="50" r="44" fill="none" stroke="url(#boltG)" stroke-width="4"/>
+            <path d="M58 18 L40 52 L52 52 L42 82 L68 44 L54 44 Z" fill="url(#boltG)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Pikachu<span class="brand-accent">Proxy</span></span>
+          <span class="brand-sub">fast • private • no ads</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="home" onclick="showPage('home')">
+          <span class="nav-icon">⚡</span><span class="nav-label">Home</span>
+        </button>
+        <button class="nav-item" data-page="proxy" onclick="showPage('proxy')">
+          <span class="nav-icon">🌐</span><span class="nav-label">Proxy</span>
+        </button>
+        <button class="nav-item" data-page="games" onclick="showPage('games')">
+          <span class="nav-icon">🎮</span><span class="nav-label">Games</span>
+        </button>
+        <button class="nav-item" data-page="apps" onclick="showPage('apps')">
+          <span class="nav-icon">📦</span><span class="nav-label">Apps</span>
+        </button>
+        <button class="nav-item" data-page="settings" onclick="showPage('settings')">
+          <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="status-pill" id="statusPill" title="Proxy status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Ready</span>
+        </div>
+        <button class="ghost-btn sidebar-ghost" onclick="openAboutBlank()" title="Open in about:blank cloak">
+          <span>🕶️</span> about:blank
+        </button>
+        <div class="sidebar-note">jsDelivr static build</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+        <div class="topbar-left">
+          <div class="page-title" id="pageTitle">Home</div>
+          <div class="page-sub" id="pageSub">Welcome to PikachuProxy</div>
+        </div>
+        <div class="topbar-right">
+          <div class="clock" id="clock">--:--</div>
+          <button class="icon-btn" onclick="toggleThemeQuick()" title="Quick switch theme">🎨</button>
+          <button class="icon-btn" onclick="openPanic()" title="Panic (redirect)">⚠️</button>
+        </div>
+      </header>
+
+      <!-- HOME PAGE -->
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="hero-badge">⚡ PIKACHUPROXY • NO ADS • STATIC</div>
+            <h1 class="hero-title">
+              <span class="hero-line">Browse. Play.</span>
+              <span class="hero-line gradient-text">Stay Electric.</span>
+            </h1>
+            <p class="hero-desc">A modern proxy + games hub with Ultraviolet & Scramjet, a huge game library, and every feature you actually want. Runs as a static site.</p>
+            <div class="hero-search">
+              <div class="search-shell hero-search-shell">
+                <span class="search-icon">🔎</span>
+                <input id="homeSearch" class="search-input" type="text" placeholder="Search the web or enter a URL..." autocomplete="off" spellcheck="false">
+                <button class="search-go" onclick="homeSearchGo()">Go</button>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn-primary" onclick="showPage('proxy')">Open Proxy</button>
+              <button class="btn-secondary" onclick="showPage('games')">Play Games</button>
+              <button class="btn-secondary" onclick="openAboutBlank()">Open Cloaked</button>
+            </div>
+            <div class="hero-stats">
+              <div class="stat"><div class="stat-num" id="statGames">Lots</div><div class="stat-label">Games</div></div>
+              <div class="stat"><div class="stat-num">2</div><div class="stat-label">Proxy Engines</div></div>
+              <div class="stat"><div class="stat-num">20+</div><div class="stat-label">Themes</div></div>
+              <div class="stat"><div class="stat-num">0</div><div class="stat-label">Ads</div></div>
+            </div>
+          </div>
+          <div class="hero-art">
+            <div class="hero-card">
+              <div class="hero-card-top">
+                <div class="dots"><span></span><span></span><span></span></div>
+                <div class="hero-card-title">pikachuproxy://home</div>
+              </div>
+              <div class="hero-card-body">
+                <div class="mascot-wrap">
+                  <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" class="mascot" aria-label="Pikachu style mascot">
+                    <defs>
+                      <linearGradient id="mg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:var(--accent);stop-opacity:1"/>
+                        <stop offset="100%" style="stop-color:var(--accent2);stop-opacity:1"/>
+                      </linearGradient>
+                      <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    </defs>
+                    <ellipse cx="110" cy="190" rx="70" ry="14" fill="var(--accent)" opacity="0.15"/>
+                    <path d="M55 45 L25 5 L75 30 Z" fill="var(--accent)" />
+                    <path d="M55 45 L35 18 L70 35 Z" fill="#1a1a1a" />
+                    <path d="M165 45 L195 5 L145 30 Z" fill="var(--accent)" />
+                    <path d="M165 45 L185 18 L150 35 Z" fill="#1a1a1a" />
+                    <ellipse cx="110" cy="115" rx="72" ry="68" fill="var(--accent)"/>
+                    <ellipse cx="110" cy="130" rx="52" ry="45" fill="var(--accent)" opacity="0.7"/>
+                    <circle cx="85" cy="100" r="9" fill="#1a1a1a"/>
+                    <circle cx="88" cy="97" r="3" fill="#fff"/>
+                    <circle cx="135" cy="100" r="9" fill="#1a1a1a"/>
+                    <circle cx="138" cy="97" r="3" fill="#fff"/>
+                    <ellipse cx="62" cy="125" rx="12" ry="9" fill="#ff6b6b" opacity="0.8"/>
+                    <ellipse cx="158" cy="125" rx="12" ry="9" fill="#ff6b6b" opacity="0.8"/>
+                    <ellipse cx="110" cy="118" rx="5" ry="3.5" fill="#1a1a1a"/>
+                    <path d="M100 132 Q110 142 120 132" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M165 145 L200 130 L178 155 L210 150 L170 175" fill="none" stroke="url(#mg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+                    <path d="M20 70 L5 85 L25 85 L10 105" fill="none" stroke="url(#mg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+                  </svg>
+                </div>
+                <div class="hero-card-info">
+                  <div class="mini-row"><span class="mini-label">Engine</span><span class="mini-val" id="homeEngine">Scramjet</span></div>
+                  <div class="mini-row"><span class="mini-label">Wisp</span><span class="mini-val mini-val-trunc" id="homeWisp">not set</span></div>
+                  <div class="mini-row"><span class="mini-label">Theme</span><span class="mini-val" id="homeTheme">PikachuFan847</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">Quick Links</h2>
+            <p class="section-desc">Jump straight to popular sites through the proxy</p>
+          </div>
+          <div class="quick-links" id="quickLinks"></div>
+        </div>
+
+        <div class="home-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Recently Visited</h3>
+              <button class="tiny-btn" onclick="clearRecents()">Clear</button>
+            </div>
+            <div class="recent-list" id="recentList">
+              <div class="empty-note">No recent sites yet. Search something above!</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Featured Games</h3>
+              <button class="tiny-btn" onclick="showPage('games')">See all</button>
+            </div>
+            <div class="featured-games" id="featuredGames">
+              <div class="empty-note">Loading games...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PROXY PAGE -->
+      <section class="page" id="page-proxy">
+        <div class="proxy-shell">
+          <div class="proxy-toolbar">
+            <div class="tab-bar" id="tabBar">
+              <div class="tabs-scroll" id="tabsScroll"></div>
+              <button class="new-tab-btn" onclick="createProxyTab()" title="New tab">+</button>
+            </div>
+            <div class="address-bar">
+              <div class="nav-controls">
+                <button class="icon-btn" onclick="proxyBack()" title="Back">←</button>
+                <button class="icon-btn" onclick="proxyForward()" title="Forward">→</button>
+                <button class="icon-btn" onclick="proxyReload()" title="Reload">↻</button>
+                <button class="icon-btn" onclick="proxyHome()" title="Proxy home">🏠</button>
+              </div>
+              <div class="search-shell address-shell">
+                <span class="search-icon" id="proxyEngineBadge">⚡</span>
+                <input id="proxyAddress" class="search-input" type="text" placeholder="Enter a URL or search..." autocomplete="off" spellcheck="false">
+                <button class="search-go" onclick="proxyNavigate()">Go</button>
+              </div>
+              <div class="nav-controls nav-controls-right">
+                <button class="icon-btn" onclick="proxyOpenAboutBlank()" title="Open current in about:blank">🕶️</button>
+                <button class="icon-btn" onclick="proxyFullscreen()" title="Fullscreen">⛶</button>
+                <button class="icon-btn" onclick="openSettingsTo('proxy')" title="Proxy settings">⚙️</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="proxy-frame-wrap" id="proxyFrameWrap">
+            <div class="proxy-empty" id="proxyEmpty">
+              <div class="proxy-empty-inner">
+                <div class="proxy-empty-icon">⚡</div>
+                <h2>Proxy Browser</h2>
+                <p>Enter a URL or search term above to start browsing. Your traffic goes through the selected public Wisp server.</p>
+                <div class="proxy-empty-meta">
+                  <span class="meta-pill" id="metaEngine">Engine: Scramjet</span>
+                  <span class="meta-pill" id="metaWisp">Wisp: not set</span>
+                </div>
+                <div class="proxy-quick-grid" id="proxyQuickGrid"></div>
+                <p class="proxy-hint">Tip: if a site doesn't load, switch engine or Wisp server in Settings.</p>
+              </div>
+            </div>
+            <!-- iframes injected here -->
+          </div>
+          <div class="proxy-statusbar">
+            <span id="proxyStatusLeft">Ready</span>
+            <span id="proxyStatusRight">No ads • Static build</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAMES PAGE -->
+      <section class="page" id="page-games">
+        <div class="games-header">
+          <div class="games-header-left">
+            <h2 class="section-title">Games</h2>
+            <p class="section-desc" id="gamesCountLabel">Loading games...</p>
+          </div>
+          <div class="games-header-right">
+            <div class="search-shell games-search-shell">
+              <span class="search-icon">🔎</span>
+              <input id="gameSearch" class="search-input" type="text" placeholder="Search games..." autocomplete="off" spellcheck="false">
+            </div>
+            <select id="gameSort" class="select-input">
+              <option value="popular">Sort: Popular</option>
+              <option value="az">Sort: A-Z</option>
+              <option value="new">Sort: New</option>
+            </select>
+          </div>
+        </div>
+        <div class="category-bar" id="categoryBar">
+          <button class="cat-btn active" data-cat="all" onclick="filterGames('all', this)">All</button>
+        </div>
+        <div class="games-grid" id="gamesGrid">
+          <div class="loading-msg">Loading games catalog...</div>
+        </div>
+        <div class="games-footer">
+          <button class="btn-secondary" id="loadMoreGames" onclick="loadMoreGames()" style="display:none;">Load more</button>
+        </div>
+      </section>
+
+      <!-- APPS PAGE -->
+      <section class="page" id="page-apps">
+        <div class="section-block" style="padding-top:0">
+          <div class="section-head">
+            <h2 class="section-title">Apps</h2>
+            <p class="section-desc">Quick-launch popular apps through the proxy</p>
+          </div>
+          <div class="apps-grid" id="appsGrid"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS PAGE -->
+      <section class="page" id="page-settings">
+        <div class="settings-layout">
+          <div class="settings-nav">
+            <button class="settings-nav-btn active" data-settings="appearance" onclick="showSettingsTab('appearance', this)">🎨 Appearance</button>
+            <button class="settings-nav-btn" data-settings="proxy" onclick="showSettingsTab('proxy', this)">🌐 Proxy</button>
+            <button class="settings-nav-btn" data-settings="cloaking" onclick="showSettingsTab('cloaking', this)">🕶️ Cloaking</button>
+            <button class="settings-nav-btn" data-settings="data" onclick="showSettingsTab('data', this)">💾 Data</button>
+            <button class="settings-nav-btn" data-settings="about" onclick="showSettingsTab('about', this)">⚡ About</button>
+          </div>
+
+          <div class="settings-content">
+            <!-- Appearance -->
+            <div class="settings-tab active" id="settings-appearance">
+              <h2 class="settings-title">Appearance</h2>
+              <p class="settings-desc">Make PikachuProxy yours. Pick a theme or build a custom one.</p>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <div class="setting-label">Themes</div>
+                    <div class="setting-hint">Includes Pikachu, PikachuFan847, Cherri-inspired, Interstellar, Lucide, and more.</div>
+                  </div>
+                </div>
+                <div class="theme-grid" id="themeGrid"></div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <div class="setting-label">Custom Theme Builder</div>
+                    <div class="setting-hint">Pick your own colors. Saved locally.</div>
+                  </div>
+                  <button class="btn-secondary small-btn" onclick="applyCustomTheme()">Apply Custom</button>
+                </div>
+                <div class="color-grid">
+                  <label class="color-field"><span>Background</span><input type="color" id="ct-bg" value="#0a0a12"></label>
+                  <label class="color-field"><span>Surface</span><input type="color" id="ct-surface" value="#171733"></label>
+                  <label class="color-field"><span>Text</span><input type="color" id="ct-text" value="#e8f7ff"></label>
+                  <label class="color-field"><span>Accent 1</span><input type="color" id="ct-accent" value="#00ff00"></label>
+                  <label class="color-field"><span>Accent 2</span><input type="color" id="ct-accent2" value="#0000ff"></label>
+                  <label class="color-field"><span>Glow/Particles</span><input type="color" id="ct-glow" value="#00ff66"></label>
+                </div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Particle background</div>
+                    <div class="setting-hint">Animated electric particles (turn off for performance).</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="setParticles" onchange="updateSetting('particles', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Custom cursor glow</div>
+                    <div class="setting-hint">A small glow that follows your cursor.</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="setCursor" onchange="updateSetting('cursor', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Animations</div>
+                    <div class="setting-hint">UI transitions and motion effects.</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="setAnimations" onchange="updateSetting('animations', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Compact mode</div>
+                    <div class="setting-hint">Tighter spacing for smaller screens.</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="setCompact" onchange="updateSetting('compact', this.checked)"><span class="slider"></span></label>
+                </div>
+              </div>
+            </div>
+            <!-- Proxy settings -->
+            <div class="settings-tab" id="settings-proxy">
+              <h2 class="settings-title">Proxy</h2>
+              <p class="settings-desc">Configure the proxy engine and Wisp server. Uses public Wisp servers (no backend you host).</p>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <div class="setting-label">Proxy Engine</div>
+                    <div class="setting-hint">Scramjet is newer/faster on many sites; Ultraviolet is widely compatible.</div>
+                  </div>
+                </div>
+                <div class="engine-picker">
+                  <button class="engine-btn" id="engine-scramjet" onclick="setEngine('scramjet')">
+                    <span class="engine-name">Scramjet</span>
+                    <span class="engine-desc">Fast, modern (recommended)</span>
+                  </button>
+                  <button class="engine-btn" id="engine-ultraviolet" onclick="setEngine('ultraviolet')">
+                    <span class="engine-name">Ultraviolet</span>
+                    <span class="engine-desc">Stable, widely compatible</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <div class="setting-label">Wisp Server</div>
+                    <div class="setting-hint">The websocket proxy backend. Public servers may go down; pick one that works.</div>
+                  </div>
+                  <span class="status-badge" id="wispStatusBadge">Not tested</span>
+                </div>
+                <div class="wisp-input-row">
+                  <input id="wispInput" class="text-input" type="text" placeholder="wss://example.com/wisp/" spellcheck="false">
+                  <button class="btn-primary small-btn" onclick="saveWisp()">Save</button>
+                  <button class="btn-secondary small-btn" onclick="testWisp()">Test</button>
+                </div>
+                <div class="preset-list" id="wispPresets"></div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Search Engine</div>
+                    <div class="setting-hint">Used when you type a search instead of a URL.</div>
+                  </div>
+                  <select id="searchEngineSelect" class="select-input" onchange="updateSetting('searchEngine', this.value)">
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Open links</div>
+                    <div class="setting-hint">How proxied pages open from home/apps.</div>
+                  </div>
+                  <select id="openModeSelect" class="select-input" onchange="updateSetting('openMode', this.value)">
+                    <option value="embed">In proxy tab (embed)</option>
+                    <option value="aboutblank">About:blank cloak</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cloaking -->
+            <div class="settings-tab" id="settings-cloaking">
+              <h2 class="settings-title">Cloaking</h2>
+              <p class="settings-desc">Disguise or hide your tab. Useful for privacy.</p>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <div class="setting-label">Tab Cloak</div>
+                    <div class="setting-hint">Change the tab title and favicon.</div>
+                  </div>
+                </div>
+                <div class="cloak-presets">
+                  <button class="cloak-btn" onclick="applyCloak('Google','https://www.google.com/favicon.ico')"><img src="https://www.google.com/favicon.ico" alt="">Google</button>
+                  <button class="cloak-btn" onclick="applyCloak('Google Classroom','https://ssl.gstatic.com/classroom/favicon.png')"><img src="https://ssl.gstatic.com/classroom/favicon.png" alt="">Classroom</button>
+                  <button class="cloak-btn" onclick="applyCloak('Google Drive','https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png')"><img src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png" alt="">Drive</button>
+                  <button class="cloak-btn" onclick="applyCloak('Gmail','https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico')"><img src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico" alt="">Gmail</button>
+                  <button class="cloak-btn" onclick="applyCloak('Google Docs','https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico')"><img src="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" alt="">Docs</button>
+                  <button class="cloak-btn" onclick="applyCloak('Canvas','https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico')"><img src="https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico" alt="">Canvas</button>
+                  <button class="cloak-btn" onclick="applyCloak('Khan Academy','https://cdn.kastatic.org/images/favicon.ico')"><img src="https://cdn.kastatic.org/images/favicon.ico" alt="">Khan</button>
+                  <button class="cloak-btn" onclick="applyCloak('Wikipedia','https://en.wikipedia.org/static/favicon/wikipedia.ico')"><img src="https://en.wikipedia.org/static/favicon/wikipedia.ico" alt="">Wikipedia</button>
+                  <button class="cloak-btn" onclick="resetCloak()"><span style="font-size:18px">⚡</span>PikachuProxy</button>
+                </div>
+                <div class="wisp-input-row" style="margin-top:12px;">
+                  <input id="cloakTitleInput" class="text-input" type="text" placeholder="Custom tab title">
+                  <input id="cloakIconInput" class="text-input" type="text" placeholder="Custom icon URL (https://...)">
+                  <button class="btn-primary small-btn" onclick="applyCustomCloak()">Apply</button>
+                </div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">about:blank cloak</div>
+                    <div class="setting-hint">Opens the site in an about:blank page. Hides the URL from history in many cases.</div>
+                  </div>
+                  <button class="btn-primary small-btn" onclick="openAboutBlank()">Open now</button>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Auto about:blank on load</div>
+                    <div class="setting-hint">Automatically open in about:blank when the page loads (may be blocked by pop-up blockers).</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="setAutoCloak" onchange="updateSetting('autoCloak', this.checked)"><span class="slider"></span></label>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Confirm before leaving</div>
+                    <div class="setting-hint">Shows a "are you sure?" prompt when closing/reloading the tab.</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="setConfirmLeave" onchange="updateSetting('confirmLeave', this.checked)"><span class="slider"></span></label>
+                </div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Panic key</div>
+                    <div class="setting-hint">Press this key to instantly redirect to a safe site.</div>
+                  </div>
+                  <input id="panicKeyInput" class="text-input small-input" type="text" maxlength="20" placeholder="`" onchange="updateSetting('panicKey', this.value)">
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Panic redirect URL</div>
+                    <div class="setting-hint">Where the panic key sends you.</div>
+                  </div>
+                  <input id="panicUrlInput" class="text-input" type="text" placeholder="https://classroom.google.com" onchange="updateSetting('panicUrl', this.value)">
+                </div>
+              </div>
+            </div>
+
+            <!-- Data -->
+            <div class="settings-tab" id="settings-data">
+              <h2 class="settings-title">Data</h2>
+              <p class="settings-desc">Manage local settings, favorites, and cached data. Everything is stored in your browser.</p>
+
+              <div class="setting-card">
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Export settings</div>
+                    <div class="setting-hint">Download your settings as a JSON file.</div>
+                  </div>
+                  <button class="btn-secondary small-btn" onclick="exportSettings()">Export</button>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Import settings</div>
+                    <div class="setting-hint">Load settings from a JSON file.</div>
+                  </div>
+                  <label class="btn-secondary small-btn file-btn">
+                    Import <input type="file" id="importFile" accept=".json,application/json" onchange="importSettings(event)" hidden>
+                  </label>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Clear recents & favorites</div>
+                    <div class="setting-hint">Removes recently visited sites/games and favorites.</div>
+                  </div>
+                  <button class="btn-danger small-btn" onclick="clearLocalData()">Clear</button>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Reset all settings</div>
+                    <div class="setting-hint">Restore defaults (theme, proxy, cloak, everything).</div>
+                  </div>
+                  <button class="btn-danger small-btn" onclick="resetAllSettings()">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- About -->
+            <div class="settings-tab" id="settings-about">
+              <h2 class="settings-title">About PikachuProxy</h2>
+              <p class="settings-desc">Static proxy + games hub. No ads. No backend you host.</p>
+              <div class="setting-card about-card">
+                <div class="about-logo">⚡</div>
+                <h3>PikachuProxy</h3>
+                <p>A modern, static web proxy and games site built for speed and style.</p>
+                <div class="about-grid">
+                  <div class="about-item"><span class="about-k">Engines</span><span class="about-v">Ultraviolet + Scramjet</span></div>
+                  <div class="about-item"><span class="about-k">Transport</span><span class="about-v">BareMux + Wisp (public)</span></div>
+                  <div class="about-item"><span class="about-k">Hosting</span><span class="about-v">Static / jsDelivr / GitHub Pages</span></div>
+                  <div class="about-item"><span class="about-k">Ads</span><span class="about-v">None</span></div>
+                </div>
+                <p class="about-note">Note: public Wisp servers can be unreliable. If the proxy fails to load, switch Wisp server or engine in Proxy settings. Some sites block proxies or require features web proxies can't fully support.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Game modal -->
+  <div class="modal-overlay" id="gameModal">
+    <div class="modal game-modal">
+      <div class="modal-bar">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">🎮</span>
+          <span class="modal-title" id="gameModalTitle">Game</span>
+        </div>
+        <div class="modal-actions">
+          <button class="icon-btn" onclick="favoriteCurrentGame()" title="Favorite">⭐</button>
+          <button class="icon-btn" onclick="openGameNewTab()" title="Open in new tab">↗</button>
+          <button class="icon-btn" onclick="openGameAboutBlank()" title="Open in about:blank">🕶️</button>
+          <button class="icon-btn" onclick="fullscreenGame()" title="Fullscreen">⛶</button>
+          <button class="icon-btn close-modal-btn" onclick="closeGameModal()" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body game-modal-body">
+        <iframe id="gameFrame" class="game-frame" src="about:blank" allowfullscreen allow="fullscreen; autoplay; gamepad; pointer-lock"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Cursor glow -->
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <!-- Scripts -->
+  <script src="./baremux/index.js"></script>
+  <script src="./uv/uv.bundle.js"></script>
+  <script src="./uv/uv.config.js"></script>
+  <script src="./scram/scramjet.all.js" id="scramjet-script" onerror="console.warn('Scramjet failed to load')"></script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>

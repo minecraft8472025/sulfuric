@@ -1,0 +1,51 @@
+# PikachuProxy ⚡
+
+A modern, static (no backend you host) **web proxy + games** site with Pikachu themes, tons of features, and no ads.
+
+## Features
+- **Tabbed proxy browser** with **Ultraviolet + Scramjet** engine toggle
+- **Public Wisp server presets + custom Wisp URL** (no backend you host)
+- **Large games library** (175+ bundled + best-effort remote catalog merge) with search, categories, favorites
+- **Apps** quick-launch shortcuts
+- **Lots of themes**: Pikachu, PikachuFan847 (`#0000FF` / `#00FF00`), Cherri-inspired themes, Interstellar, Lucide, Dark, Light, AMOLED
+- **Custom theme builder** (pick your own colors)
+- **Cloaking tools**: about:blank opener, tab title/favicon cloak presets, auto-cloak, confirm-leave, panic key + redirect
+- **Particle background**, cursor glow, smooth modern UI
+- **No ads**
+
+## How it works (no backend you host)
+This is a static frontend. The web proxy engines (UV/Scramjet) use a **public/external Wisp server** (configurable in Settings). That means you do not host a backend, but proxy reliability depends on the Wisp server you choose.
+
+> Note: Service-worker based proxies work best on a normal static origin (like GitHub Pages). jsDelivr is static-only; the build is made jsDelivr-friendly, but proxy/SW support may vary by browser/origin rules.
+
+## Access (jsDelivr)
+- Launcher (open this):  
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/index.svg`
+- Direct page:  
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/index.html`
+- About:blank launcher:  
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/launcher.html`
+
+## Recommended deploy (best proxy reliability)
+Deploy as a static site on **GitHub Pages** (or Cloudflare Pages/Netlify). No backend needed.
+
+## Settings tips
+- If pages don't load, switch **Engine** (UV/Scramjet) or change **Wisp server** in Settings.
+- Use **about:blank** cloak for a cleaner tab.
+- Set a **panic key** (default `` ` ``) and panic URL.
+
+## Project structure
+- `index.html` / `index.svg` / `launcher.html` - entry points
+- `sw.js` - service worker (UV + Scramjet routing)
+- `uv/` - Ultraviolet assets/config
+- `scram/` - Scramjet assets
+- `baremux/` - BareMux + Epoxy transport
+- `assets/` - app JS/CSS/data
+- `assets/data/games.json` - bundled game catalog
+
+## Credits / Inspiration
+Inspired by the UI/features of projects like DogeUB, Cherri, Interstellar, and UV-Static projects.  
+Proxy tech built on Ultraviolet / Scramjet / BareMux / Epoxy (TitaniumNetwork & Mercury Workshop ecosystems).
+
+## Disclaimer
+For educational/personal use. You are responsible for how you use this.
