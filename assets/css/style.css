@@ -1,20 +1,21 @@
 /* ========== PIKACHUPROXY - main styles ========== */
 :root {
-  --bg: #0b0b14;
-  --bg2: #111122;
-  --bg3: #181833;
-  --surface: #151528;
-  --surface2: #1d1d3a;
-  --surface-hover: #25254a;
+  /* Default theme: Pikachu (all yellow). Keep in sync with THEMES[0] in app.js. */
+  --bg: #14120a;
+  --bg2: #1f1b0d;
+  --bg3: #2d2712;
+  --surface: #211d10;
+  --surface2: #302a14;
+  --surface-hover: #302a14;
   --border: rgba(255,255,255,0.08);
   --border-strong: rgba(255,255,255,0.18);
-  --text: #eef2ff;
-  --muted: #9aa6c3;
-  --accent: #00ff66;
-  --accent2: #2b7fff;
-  --accent-rgb: 0,255,102;
-  --accent2-rgb: 43,127,255;
-  --glow: #00ff88;
+  --text: #fffbe6;
+  --muted: #c9bc84;
+  --accent: #f7d346;
+  --accent2: #ffcc33;
+  --accent-rgb: 247,211,70;
+  --accent2-rgb: 255,204,51;
+  --glow: #ffd84a;
   --danger: #ff5b7a;
   --shadow: 0 10px 40px rgba(0,0,0,0.35);
   --radius: 16px;

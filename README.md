@@ -7,7 +7,7 @@ A modern, static (no backend you host) **web proxy + games** site with Pikachu t
 - **Public Wisp server presets + custom Wisp URL** (no backend you host)
 - **Large games library** (175+ bundled + best-effort remote catalog merge) with search, categories, favorites
 - **Apps** quick-launch shortcuts
-- **Lots of themes**: Pikachu, PikachuFan847 (`#0000FF` / `#00FF00`), Cherri-inspired themes, Interstellar, Lucide, Dark, Light, AMOLED
+- **Lots of themes**: Pikachu (yellow, default), Signal, Cherri-inspired themes, Interstellar, Lucide, Dark, Light, AMOLED
 - **Custom theme builder** (pick your own colors)
 - **Cloaking tools**: about:blank opener, tab title/favicon cloak presets, auto-cloak, confirm-leave, panic key + redirect
 - **Particle background**, cursor glow, smooth modern UI

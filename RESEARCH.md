@@ -1,7 +1,7 @@
 # PikachuProxy - Finalized Plan (pre-build)
 
 ## Summary
-**PikachuProxy** is a modern, static (no-backend-you-host) web game + proxy site with a PikachuFan847-inspired theme, no ads, and "best-of" features from DogeUB/Cherri/UV-Static style projects.
+**PikachuProxy** is a modern, static (no-backend-you-host) web game + proxy site with a Signal-inspired theme, no ads, and "best-of" features from DogeUB/Cherri/UV-Static style projects.
 
 - Repo name (planned): `pikachuproxy` (public GitHub repo, owner: `minecraft8472025`)
 - Local repo: initialized (`/home/pikachufan847pi/pikachuproxy`)
@@ -16,7 +16,7 @@
 6. **Hosting/access:** User said "fine GH Pages if you must but i can only access it from jsdelivr". (Needs a deployment workaround; see notes below.)
 7. **Features:** All the good ones (cloak/about:blank/panic/themes/particles/favorites/search/categories/etc.).
 8. **Content:** OK.
-9. **Theme:** PikachuFan847 theme using **#0000FF (blue)** and **#00FF00 (green)**.
+9. **Theme:** Signal theme using **#0000FF (blue)** and **#00FF00 (green)**.
 
 ## Hosting / jsDelivr constraint (important)
 A real UV/Scramjet proxy is service-worker based and must run on a proper app origin/scope. It works best on **GitHub Pages** (static). Running the full SW proxy directly from a `cdn.jsdelivr.net` URL is likely unreliable/broken due to SW scope/origin/path behavior.
@@ -36,14 +36,14 @@ A real UV/Scramjet proxy is service-worker based and must run on a proper app or
 ### Global / UX
 - No ads, no tracking bloat.
 - Modern glassy/electric UI, responsive (desktop + mobile).
-- Pikachu/PikachuFan847 branding: logo/wordmark, favicon, loading screen.
+- Pikachu/Signal branding: logo/wordmark, favicon, loading screen.
 - Particle background (electric sparks/nodes) with toggle + reduced-motion/perf mode.
 - Smooth transitions, toasts/notifications, keyboard shortcuts.
 - PWA-friendly metadata where possible (static).
 
 ### Theme system
-- Default theme: **PikachuFan847** (blue `#0000FF`, green `#00FF00`, dark base).
-- Extra themes: Dark (default neutral), Light, AMOLED, Pikachu Yellow, custom accent picker.
+- Default theme: **Pikachu** (all yellow, dark base).
+- Extra themes: Signal (blue `#0000FF`, green `#00FF00`), Dark, Light, AMOLED, custom accent picker.
 - Settings stored in `localStorage` (with import/export/reset).
 
 ### Home
@@ -123,14 +123,14 @@ pikachuproxy/
 
 ## Final "go build" checklist (need your OK)
 - [ ] Confirm hosting workaround is acceptable (GH Pages main + jsDelivr launcher/entry).
-- [ ] Confirm PikachuFan847 theme = blue/green (`#0000FF`/`#00FF00`) with dark/electric style.
+- [ ] Confirm Signal theme = blue/green (`#0000FF`/`#00FF00`) with dark/electric style.
 - [ ] Confirm "a lot of games" via public catalog source is OK.
 - [ ] Confirm I should start building now (I will not push to GitHub until you say so).
 
 ## Theme plan (updated)
 - Built-in themes (lots):
-  - Pikachu (yellow/black/red electric)
-  - PikachuFan847 (blue #0000FF + green #00FF00 neon, dark base) [default option]
+  - Pikachu (yellow/black electric) [default]
+  - Signal (blue #0000FF + green #00FF00 neon, dark base)
   - Cherri-inspired set: Default Cherri, Coral, Dunes, Ember, Forest, Golden, Lavendar, Lime, Magenta, Midnight, Mint, Neon, Ocean, Royal Blue, Sea, Violet, Void
   - Interstellar (space/dark navy + cyan/purple glow)
   - Lucide (clean dark + blue/violet accent)

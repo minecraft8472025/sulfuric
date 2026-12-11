@@ -4,7 +4,7 @@ export const FAVORITES_KEY = 'pikachuproxy_favorites_v1';
 export const RECENTS_KEY = 'pikachuproxy_recents_v1';
 
 export const DEFAULT_SETTINGS = {
-  theme: 'pikachufan847',
+  theme: 'pikachu',
   customTheme: {
     bg: '#0a0a12',
     bg2: '#121225',

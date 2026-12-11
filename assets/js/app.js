@@ -10,7 +10,7 @@
   const GAME_FAV_KEY = 'pikachuproxy_gamefav_v1';
 
   const DEFAULTS = {
-    theme: 'pikachufan847',
+    theme: 'pikachu',
     customTheme: { bg:'#0a0a12', bg2:'#121225', bg3:'#181833', surface:'#171733', surface2:'#1d1d3a', text:'#eef2ff', muted:'#9bb0d0', accent:'#00ff00', accent2:'#0000ff', glow:'#00ff66' },
     engine: 'ultraviolet', // ultraviolet | scramjet (uv more reliable default)
     searchEngine: 'https://duckduckgo.com/?q=',
@@ -78,8 +78,8 @@
 
   // Theme definitions
   const THEMES = [
-    { id:'pikachufan847', name:'PikachuFan847', desc:'Blue + Green neon (default)', colors:{ bg:'#070712',bg2:'#0e0e22',bg3:'#16163a',surface:'#12122a',surface2:'#1a1a3d',text:'#eef6ff',muted:'#97a8d2',accent:'#00ff00',accent2:'#0000ff',glow:'#00ff66',accentRgb:'0,255,0',accent2Rgb:'0,0,255' } },
-    { id:'pikachu', name:'Pikachu', desc:'Classic yellow electric', colors:{ bg:'#14120a',bg2:'#1f1b0d',bg3:'#2d2712',surface:'#211d10',surface2:'#302a14',text:'#fffbe6',muted:'#c9bc84',accent:'#f7d346',accent2:'#ff5a5a',glow:'#ffd84a',accentRgb:'247,211,70',accent2Rgb:'255,90,90' } },
+    { id:'pikachu', name:'Pikachu', desc:'Classic yellow electric (default)', colors:{ bg:'#14120a',bg2:'#1f1b0d',bg3:'#2d2712',surface:'#211d10',surface2:'#302a14',text:'#fffbe6',muted:'#c9bc84',accent:'#f7d346',accent2:'#ffcc33',glow:'#ffd84a',accentRgb:'247,211,70',accent2Rgb:'255,204,51' } },
+    { id:'signal', name:'Signal', desc:'Blue and green accent', colors:{ bg:'#070712',bg2:'#0e0e22',bg3:'#16163a',surface:'#12122a',surface2:'#1a1a3d',text:'#eef6ff',muted:'#97a8d2',accent:'#00ff00',accent2:'#0000ff',glow:'#00ff66',accentRgb:'0,255,0',accent2Rgb:'0,0,255' } },
     { id:'cherri', name:'Cherri (Default)', desc:'Pink cherry vibe', colors:{ bg:'#220f17',bg2:'#3f1e2b',bg3:'#57293c',surface:'#341925',surface2:'#4a2435',text:'#f5e8ec',muted:'#c9a9b6',accent:'#e2588d',accent2:'#c44ac4',glow:'#ff7ab3',accentRgb:'226,88,141',accent2Rgb:'196,74,196' } },
     { id:'void', name:'Void', desc:'Monochrome dark', colors:{ bg:'#0c0c0c',bg2:'#131313',bg3:'#272727',surface:'#161616',surface2:'#232323',text:'#f0f0f0',muted:'#b0b0b0',accent:'#ffffff',accent2:'#adadad',glow:'#ffffff',accentRgb:'255,255,255',accent2Rgb:'173,173,173' } },
     { id:'midnight', name:'Midnight', desc:'Deep indigo night', colors:{ bg:'#0d0d1a',bg2:'#1a1a2f',bg3:'#252542',surface:'#151527',surface2:'#222242',text:'#e8e8ff',muted:'#b8b8d0',accent:'#7a7aff',accent2:'#9f66e0',glow:'#8a8aff',accentRgb:'122,122,255',accent2Rgb:'159,102,224' } },
@@ -129,7 +129,12 @@
   function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
   function loadSettings() {
     const s = loadJSON(SETTINGS_KEY, {});
-    return { ...DEFAULTS, ...s, customTheme: { ...DEFAULTS.customTheme, ...(s.customTheme || {}) } };
+    const merged = { ...DEFAULTS, ...s, customTheme: { ...DEFAULTS.customTheme, ...(s.customTheme || {}) } };
+    // Migrate the old default theme id to the new yellow default.
+    // (Old id kept here only for migration; it is not shown in the UI.)
+    if (merged.theme === 'pikachufan847') merged.theme = 'pikachu';
+    if (!THEMES.some(t => t.id === merged.theme)) merged.theme = DEFAULTS.theme;
+    return merged;
   }
   function saveSettings() { saveJSON(SETTINGS_KEY, settings); }
   function $(id) { return document.getElementById(id); }
@@ -166,7 +171,7 @@
     const h = (hex||'').replace('#','').trim();
     const full = h.length===3 ? h.split('').map(x=>x+x).join('') : h;
     const n = parseInt(full,16);
-    if (Number.isNaN(n) || (full.length!==6)) return '0,255,102';
+    if (Number.isNaN(n) || (full.length!==6)) return '247,211,70';
     return `${(n>>16)&255},${(n>>8)&255},${n&255}`;
   }
   function applyTheme(id) {
@@ -188,7 +193,7 @@
     r.style.setProperty('--accent-rgb', c.accentRgb || hexToRgbTriplet(c.accent));
     r.style.setProperty('--accent2-rgb', c.accent2Rgb || hexToRgbTriplet(c.accent2));
     document.body.classList.toggle('light-theme', theme.id === 'light');
-    settings.theme = id;
+    settings.theme = theme.id;
     saveSettings();
     renderThemeGrid();
     syncHomeMeta();
@@ -1142,7 +1147,7 @@
     function init(){ resize(); particles = Array.from({length:N()}, mk); }
     function color() {
       const cs = getComputedStyle(document.documentElement);
-      return cs.getPropertyValue('--glow').trim() || '#00ff66';
+      return cs.getPropertyValue('--glow').trim() || '#ffd84a';
     }
     function draw(){
       if (!settings.particles) { stopParticles(); return; }
