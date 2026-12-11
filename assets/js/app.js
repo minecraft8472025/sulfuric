@@ -138,6 +138,17 @@
   }
   function saveSettings() { saveJSON(SETTINGS_KEY, settings); }
   function $(id) { return document.getElementById(id); }
+  // In index.svg the page body lives inside <foreignObject>, so
+  // document.body is null there. Fall back to the XHTML body element.
+  function bodyEl() { return document.body || document.querySelector('body'); }
+  // In index.svg (an SVG document) createElement() returns SVG elements
+  // (no dataset/className semantics). Create real XHTML elements instead.
+  function mkEl(tag) {
+    return document.documentElement.namespaceURI === 'http://www.w3.org/2000/svg'
+      ? document.createElementNS('http://www.w3.org/1999/xhtml', tag)
+      : document.createElement(tag);
+  }
+  window.__mkEl = mkEl;
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
   function normalizeUrl(input) {
@@ -153,7 +164,7 @@
   }
   function showToast(msg, type='info') {
     const wrap = $('toastContainer');
-    const t = document.createElement('div');
+    const t = mkEl('div');
     t.className = `toast toast-${type}`;
     t.textContent = msg;
     wrap.appendChild(t);
@@ -192,7 +203,7 @@
     r.style.setProperty('--glow', c.glow || c.accent);
     r.style.setProperty('--accent-rgb', c.accentRgb || hexToRgbTriplet(c.accent));
     r.style.setProperty('--accent2-rgb', c.accent2Rgb || hexToRgbTriplet(c.accent2));
-    document.body.classList.toggle('light-theme', theme.id === 'light');
+    bodyEl()?.classList.toggle('light-theme', theme.id === 'light');
     settings.theme = theme.id;
     saveSettings();
     renderThemeGrid();
@@ -314,8 +325,8 @@
   window.updateSetting = updateSetting;
 
   function applyRuntimeSettings() {
-    document.body.classList.toggle('no-animations', !settings.animations);
-    document.body.classList.toggle('compact', !!settings.compact);
+    bodyEl()?.classList.toggle('no-animations', !settings.animations);
+    bodyEl()?.classList.toggle('compact', !!settings.compact);
     $('cursorGlow').style.display = settings.cursor ? 'block' : 'none';
     if (settings.particles) startParticles(); else stopParticles();
     $('setParticles').checked = !!settings.particles;
@@ -620,7 +631,7 @@
     const tab = { id, title: 'New Tab', url: '', history: [], historyIndex: -1, loading: false };
     tabs.push(tab);
 
-    const tabEl = document.createElement('div');
+    const tabEl = mkEl('div');
     tabEl.className = 'proxy-tab';
     tabEl.dataset.id = id;
     tabEl.innerHTML = `<span class="proxy-tab-favicon">⚡</span><span class="proxy-tab-title">New Tab</span><button class="proxy-tab-close" title="Close">×</button>`;
@@ -630,7 +641,7 @@
     });
     $('tabsScroll').appendChild(tabEl);
 
-    const iframe = document.createElement('iframe');
+    const iframe = mkEl('iframe');
     iframe.className = 'proxy-iframe';
     iframe.dataset.id = id;
     iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock allow-presentation');
@@ -685,7 +696,7 @@
     const fav = el.querySelector('.proxy-tab-favicon');
     if (tab.url) {
       const ico = faviconFor(tab.url);
-      fav.innerHTML = `<img src="${esc(ico)}" style="width:16px;height:16px;border-radius:3px" onerror="this.parentNode.textContent='🌐'">`;
+      fav.innerHTML = `<img src="${esc(ico)}" style="width:16px;height:16px;border-radius:3px" onerror="this.parentNode.textContent='🌐'" />`;
     } else {
       fav.textContent = '⚡';
     }
@@ -806,7 +817,7 @@
     q.innerHTML = QUICK_LINKS.map(item => `
       <button class="quick-link" onclick="window.__openQuick('${esc(item.url)}')" title="${esc(item.name)}">
         <div class="quick-link-icon" style="background:linear-gradient(135deg, ${item.color}22, ${item.color}11); border-color:${item.color}33">
-          <img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(shortHost(item.url))}&sz=64" alt="" onerror="this.style.display='none';this.parentNode.textContent='${item.icon}'">
+          <img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(shortHost(item.url))}&amp;sz=64" alt="" onerror="this.style.display='none';this.parentNode.textContent='${item.icon}'" />
         </div>
         <span class="quick-link-name">${esc(item.name)}</span>
       </button>`).join('');
@@ -837,7 +848,7 @@
     if (!recents.length) { wrap.innerHTML = '<div class="empty-note">No recent sites yet. Search something above!</div>'; return; }
     wrap.innerHTML = recents.map(r => `
       <div class="recent-item" onclick="window.__openQuick('${esc(r.url)}')">
-        <div class="recent-icon"><img src="${esc(faviconFor(r.url))}" alt="" onerror="this.style.display='none';this.parentNode.textContent='🌐'"></div>
+        <div class="recent-icon"><img src="${esc(faviconFor(r.url))}" alt="" onerror="this.style.display='none';this.parentNode.textContent='🌐'" /></div>
         <div class="recent-meta">
           <div class="recent-title">${esc(r.title || shortHost(r.url))}</div>
           <div class="recent-url">${esc(shortHost(r.url))}</div>
@@ -979,7 +990,7 @@
   window.loadMoreGames = loadMoreGames;
 
   function gameCardHTML(g) {
-    const thumb = g.image ? `<img class="game-thumb" src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
+    const thumb = g.image ? `<img class="game-thumb" src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />` : '';
     const fallback = `<div class="game-thumb-fallback" style="${g.image?'display:none':''}"><span>${esc(g.name.slice(0,1))}</span></div>`;
     const fav = gameFavorites.includes(g.id) ? '★' : '☆';
     return `
@@ -1002,7 +1013,7 @@
     const wrap = $('featuredGames');
     const picks = (allGames.filter(g=>g.featured).slice(0,6).length ? allGames.filter(g=>g.featured) : allGames).slice(0,6);
     wrap.innerHTML = picks.map(g => {
-      const img = g.image ? `<img class="mini-game-thumb" src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'mini-game-thumb',style:'display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent)',textContent:'${esc(g.name.slice(0,1))}'}))">`
+      const img = g.image ? `<img class="mini-game-thumb" src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(window.__mkEl('div'),{className:'mini-game-thumb',style:'display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent)',textContent:'${esc(g.name.slice(0,1))}'}))" />`
         : `<div class="mini-game-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent)">${esc(g.name.slice(0,1))}</div>`;
       return `<div class="mini-game-card" onclick="window.__openGame('${esc(g.id)}')">${img}<div class="mini-game-name">${esc(g.name)}</div></div>`;
     }).join('');
@@ -1065,7 +1076,7 @@
     grid.innerHTML = APPS.map(a => `
       <button class="app-card" onclick="window.__openQuick('${esc(a.url)}')" title="${esc(a.name)}">
         <div class="app-icon" style="background:linear-gradient(135deg, ${a.color}22, ${a.color}11); border-color:${a.color}33">
-          <img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(shortHost(a.url))}&sz=64" alt="" onerror="this.style.display='none';this.parentNode.textContent='${a.icon}'">
+          <img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(shortHost(a.url))}&amp;sz=64" alt="" onerror="this.style.display='none';this.parentNode.textContent='${a.icon}'" />
         </div>
         <div class="app-name">${esc(a.name)}</div>
       </button>`).join('');
@@ -1075,7 +1086,7 @@
   function exportSettings() {
     const data = { settings, recents, favorites, gameFavorites, exportedAt: new Date().toISOString() };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
+    const a = mkEl('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'pikachuproxy-settings.json';
     a.click();

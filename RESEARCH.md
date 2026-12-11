@@ -23,7 +23,7 @@ A real UV/Scramjet proxy is service-worker based and must run on a proper app or
 
 **Planned workaround (to support jsDelivr-only access):**
 - Primary working deployment: **GitHub Pages** (full app, SW proxy works).
-- Add a **jsDelivr-accessible launcher** (e.g. `launcher.html` / `index.html` entry) hosted in the repo so it can be opened via jsDelivr. Launcher will:
+- Add a **jsDelivr-accessible launcher** (e.g. `loader.html` / `loader.svg` entry) hosted in the repo so it can be opened via jsDelivr. Launcher will:
   - provide an "Open PikachuProxy" button that opens the app in an **about:blank** tab (cloaked) or new window,
   - attempt to load the GH Pages version first (best for proxy), and also support a jsDelivr/static mode for the UI/games where possible.
 - Make all asset paths relative so the site works when hosted on GH Pages and when mirrored.

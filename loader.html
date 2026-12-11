@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PikachuProxy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111'/%3E%3Cpath d='M38 12 22 34h10l-6 18 20-24H34z' fill='%23f7d346'/%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #14120a;
+      color: #fffbe6;
+    }
+    .loader {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(247, 211, 70, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 82%, rgba(255, 204, 51, 0.12), transparent 42%),
+        #14120a;
+    }
+    .mark {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: rgba(247, 211, 70, 0.12);
+      border: 1px solid rgba(247, 211, 70, 0.35);
+    }
+    .mark svg { width: 44px; height: 44px; }
+    h1 { margin: 4px 0 0; font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: -0.02em; }
+    h1 span { color: #f7d346; }
+    .sub { margin: 0; color: #c9bc84; font-size: clamp(0.95rem, 2.5vw, 1.1rem); line-height: 1.6; max-width: 560px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 10px; }
+    .btn {
+      padding: 15px 26px;
+      border-radius: 14px;
+      border: 0;
+      background: linear-gradient(135deg, #f7d346, #ffcc33);
+      color: #1a1608;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .btn2 {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fffbe6;
+      border: 1px solid rgba(247, 211, 70, 0.3);
+    }
+    .status { margin: 2px 0 0; color: #c9bc84; font-size: 0.9rem; min-height: 1.4em; }
+    .note { position: absolute; left: 16px; right: 16px; bottom: 16px; color: #8a7f5c; font-size: 0.8rem; line-height: 1.6; }
+    .note a { color: #f7d346; }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M13 2 4 14h7l-1 8 10-12h-7l0 0z" fill="#f7d346" />
+      </svg>
+    </div>
+    <h1>Pikachu<span>Proxy</span></h1>
+    <p class="sub">Static proxy + games hub. No ads.</p>
+    <div class="actions">
+      <button class="btn" onclick="launch()">Open PikachuProxy</button>
+      <button class="btn btn2" onclick="openNormal()">Open normally</button>
+    </div>
+    <p class="status" id="status">Opens the site in a cloaked about:blank tab.</p>
+    <p class="note">
+      Direct site: <a href="./index.html">index.html</a> / <a href="./index.svg">index.svg</a><br />
+      Best proxy reliability on a normal static host (GitHub Pages). jsDelivr is static-only, so service workers may be limited there.
+    </p>
+  </div>
+  <script>
+    function getBase() {
+      return new URL('./', window.location.href).href;
+    }
+    function setStatus(msg) {
+      var el = document.getElementById('status');
+      if (el) el.textContent = msg;
+    }
+    async function launch() {
+      setStatus('Loading PikachuProxy...');
+      var base = getBase();
+      var url = base + 'index.html';
+      // Open the popup synchronously on the click so popup blockers allow it.
+      var win = null;
+      try { win = window.open('about:blank', '_blank'); } catch (e) { win = null; }
+      if (!win) {
+        setStatus('Popup blocked. Allow popups or click "Open normally".');
+        return;
+      }
+      try {
+        var res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var html = await res.text();
+        // Ensure a base tag so relative assets resolve from this folder
+        // (matters when the popup was opened from a jsDelivr URL).
+        if (!/<base\s/i.test(html)) {
+          html = html.replace('<head>', '<head><base href="' + base + '">');
+        }
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        setStatus('Launched! You can close this tab.');
+        setTimeout(function () {
+          try { window.location.replace('https://www.google.com/'); } catch (e) {}
+        }, 350);
+      } catch (e) {
+        setStatus('Could not auto-launch (' + e.message + '). Opening normally...');
+        try { win.location.href = url; } catch (err) {}
+        setTimeout(function () { window.location.href = url; }, 600);
+      }
+    }
+    function openNormal() {
+      window.location.href = getBase() + 'index.html';
+    }
+  </script>
+</body>
+</html>

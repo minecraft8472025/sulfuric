@@ -19,12 +19,13 @@ This is a static frontend. The web proxy engines (UV/Scramjet) use a **public/ex
 > Note: Service-worker based proxies work best on a normal static origin (like GitHub Pages). jsDelivr is static-only; the build is made jsDelivr-friendly, but proxy/SW support may vary by browser/origin rules.
 
 ## Access (jsDelivr)
-- Launcher (open this):  
-  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/index.svg`
-- Direct page:  
+- Loader (open this — full-screen launcher):  
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/loader.svg`
+- Loader (HTML version):  
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/loader.html`
+- Site itself:  
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/index.svg`  
   `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/index.html`
-- About:blank launcher:  
-  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/launcher.html`
 
 ## Recommended deploy (best proxy reliability)
 Deploy as a static site on **GitHub Pages** (or Cloudflare Pages/Netlify). No backend needed.
@@ -35,7 +36,8 @@ Deploy as a static site on **GitHub Pages** (or Cloudflare Pages/Netlify). No ba
 - Set a **panic key** (default `` ` ``) and panic URL.
 
 ## Project structure
-- `index.html` / `index.svg` / `launcher.html` - entry points
+- `loader.html` / `loader.svg` - full-screen loader/launcher (opens the site cloaked in about:blank)
+- `index.html` / `index.svg` - the site itself (`index.svg` is generated from `index.html`; regenerate it after editing `index.html`)
 - `sw.js` - service worker (UV + Scramjet routing)
 - `uv/` - Ultraviolet assets/config
 - `scram/` - Scramjet assets
