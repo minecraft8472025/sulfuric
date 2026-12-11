@@ -23,6 +23,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand" onclick="showPage('home')" title="Sulfuric Proxy">
+        <div class="win-dots" aria-hidden="true"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
         <div class="brand-logo">
           <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sulfuric Proxy logo">
             <defs>
@@ -44,19 +45,19 @@
 
       <nav class="nav">
         <button class="nav-item active" data-page="home" onclick="showPage('home')">
-          <span class="nav-icon">⚡</span><span class="nav-label">Home</span>
+          <span class="nav-icon">⚡</span><span class="nav-label">Home</span><span class="tab-x" aria-hidden="true">×</span>
         </button>
         <button class="nav-item" data-page="proxy" onclick="showPage('proxy')">
-          <span class="nav-icon">🌐</span><span class="nav-label">Proxy</span>
+          <span class="nav-icon">🌐</span><span class="nav-label">Proxy</span><span class="tab-x" aria-hidden="true">×</span>
         </button>
         <button class="nav-item" data-page="games" onclick="showPage('games')">
-          <span class="nav-icon">🎮</span><span class="nav-label">Games</span>
+          <span class="nav-icon">🎮</span><span class="nav-label">Games</span><span class="tab-x" aria-hidden="true">×</span>
         </button>
         <button class="nav-item" data-page="apps" onclick="showPage('apps')">
-          <span class="nav-icon">📦</span><span class="nav-label">Apps</span>
+          <span class="nav-icon">📦</span><span class="nav-label">Apps</span><span class="tab-x" aria-hidden="true">×</span>
         </button>
         <button class="nav-item" data-page="settings" onclick="showPage('settings')">
-          <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+          <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span><span class="tab-x" aria-hidden="true">×</span>
         </button>
       </nav>
 
@@ -69,6 +70,9 @@
           <span>🕶️</span> about:blank
         </button>
         <div class="sidebar-note">jsDelivr static build</div>
+        <div class="win-controls">
+          <span aria-hidden="true">—</span><span aria-hidden="true">▢</span><span class="win-close" onclick="openPanic()" title="Close (panic redirect)" role="button">×</span>
+        </div>
       </div>
     </aside>
 

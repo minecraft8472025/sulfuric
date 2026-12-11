@@ -663,7 +663,7 @@
   function switchProxyTab(id) {
     activeTabId = id;
     document.querySelectorAll('.proxy-tab').forEach(el => el.classList.toggle('active', el.dataset.id === id));
-    document.querySelectorAll('.proxy-iframe').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+    document.querySelectorAll('.proxy-iframe').forEach(el => el.classList.toggle('active', el.dataset.id === id && !!getTab(el.dataset.id)?.url));
     const tab = getTab(id);
     $('proxyAddress').value = tab?.url || '';
     $('proxyEmpty').classList.toggle('hidden', !!(tab && tab.url));
@@ -748,6 +748,7 @@
     tab.history.push(url);
     tab.historyIndex = tab.history.length - 1;
     $('proxyEmpty').classList.add('hidden');
+    frame.classList.add('active');
     updateTabUI(activeTabId);
     updateProxyStatus(`Loading ${shortHost(url)}...`);
 
@@ -757,6 +758,8 @@
     } catch (e) {
       console.error('Navigate error', e);
       tab.loading = false;
+      frame.classList.remove('active');
+      $('proxyEmpty').classList.remove('hidden');
       updateTabUI(activeTabId);
       showToast('Failed to open URL: ' + (e.message||e), 'error');
     }
@@ -781,7 +784,7 @@
     const frame = getFrame(activeTabId);
     if (frame) frame.removeAttribute('src');
     const newFrame = getFrame(activeTabId);
-    if (newFrame) newFrame.src = 'about:blank';
+    if (newFrame) { newFrame.src = 'about:blank'; newFrame.classList.remove('active'); }
     $('proxyAddress').value = '';
     $('proxyEmpty').classList.remove('hidden');
     updateTabUI(activeTabId);
