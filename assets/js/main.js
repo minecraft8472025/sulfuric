@@ -20,6 +20,7 @@
     panicKey: '`',
     panicUrl: 'https://classroom.google.com',
     particles: true,
+    particleOptions: { style: 'web', density: 1, speed: 1, size: 1, opacity: 0.85, colorMode: 'theme', customColor: '#e6e33a' },
     cursor: true,
     compact: false,
     animations: true,
@@ -80,7 +81,7 @@
   const THEMES = [
     { id:'electric', name:'Electric', desc:'Sulfur yellow electric (default)', colors:{ bg:'#131106',bg2:'#1d1c0b',bg3:'#2a2a12',surface:'#201f0e',surface2:'#2e2d15',text:'#fdffe9',muted:'#c9c78e',accent:'#e6e33a',accent2:'#f2e14c',glow:'#eef06a',accentRgb:'230,227,58',accent2Rgb:'242,225,76' } },
     { id:'signal', name:'Signal', desc:'Blue and green accent', colors:{ bg:'#070712',bg2:'#0e0e22',bg3:'#16163a',surface:'#12122a',surface2:'#1a1a3d',text:'#eef6ff',muted:'#97a8d2',accent:'#00ff00',accent2:'#0000ff',glow:'#00ff66',accentRgb:'0,255,0',accent2Rgb:'0,0,255' } },
-    { id:'cherri', name:'Cherri (Default)', desc:'Pink cherry vibe', colors:{ bg:'#220f17',bg2:'#3f1e2b',bg3:'#57293c',surface:'#341925',surface2:'#4a2435',text:'#f5e8ec',muted:'#c9a9b6',accent:'#e2588d',accent2:'#c44ac4',glow:'#ff7ab3',accentRgb:'226,88,141',accent2Rgb:'196,74,196' } },
+    { id:'cherri', name:'Cherri', desc:'Pink cherry vibe', colors:{ bg:'#220f17',bg2:'#3f1e2b',bg3:'#57293c',surface:'#341925',surface2:'#4a2435',text:'#f5e8ec',muted:'#c9a9b6',accent:'#e2588d',accent2:'#c44ac4',glow:'#ff7ab3',accentRgb:'226,88,141',accent2Rgb:'196,74,196' } },
     { id:'void', name:'Void', desc:'Monochrome dark', colors:{ bg:'#0c0c0c',bg2:'#131313',bg3:'#272727',surface:'#161616',surface2:'#232323',text:'#f0f0f0',muted:'#b0b0b0',accent:'#ffffff',accent2:'#adadad',glow:'#ffffff',accentRgb:'255,255,255',accent2Rgb:'173,173,173' } },
     { id:'midnight', name:'Midnight', desc:'Deep indigo night', colors:{ bg:'#0d0d1a',bg2:'#1a1a2f',bg3:'#252542',surface:'#151527',surface2:'#222242',text:'#e8e8ff',muted:'#b8b8d0',accent:'#7a7aff',accent2:'#9f66e0',glow:'#8a8aff',accentRgb:'122,122,255',accent2Rgb:'159,102,224' } },
     { id:'neon', name:'Neon', desc:'Cyan glow', colors:{ bg:'#101418',bg2:'#1a2228',bg3:'#243038',surface:'#182026',surface2:'#233038',text:'#e8f8ff',muted:'#a8c0cc',accent:'#00e5ff',accent2:'#00c7e0',glow:'#00f2ff',accentRgb:'0,229,255',accent2Rgb:'0,199,224' } },
@@ -117,7 +118,7 @@
   let tabs = [];
   let activeTabId = null;
   // Built-in page tabs (browser-style): which sulfuric:// pages are open + active
-  const PAGE_ORDER = ['home', 'proxy', 'games', 'apps', 'settings'];
+  const PAGE_ORDER = ['home', 'games', 'apps', 'settings'];
   let openPageTabs = [...PAGE_ORDER];
   let activePageTab = 'home';
   let tabSeq = 1;
@@ -133,7 +134,7 @@
   function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
   function loadSettings() {
     const s = loadJSON(SETTINGS_KEY, {});
-    const merged = { ...DEFAULTS, ...s, customTheme: { ...DEFAULTS.customTheme, ...(s.customTheme || {}) } };
+    const merged = { ...DEFAULTS, ...s, customTheme: { ...DEFAULTS.customTheme, ...(s.customTheme || {}) }, particleOptions: { ...DEFAULTS.particleOptions, ...(s.particleOptions || {}) } };
     // Migrate the old default theme id to the new yellow default.
     // (Old id kept here only for migration; it is not shown in the UI.)
     if (merged.theme === 'pikachufan847' || merged.theme === 'pikachu') merged.theme = 'electric';
@@ -273,13 +274,11 @@
   function renderPageTabs() {
     document.querySelectorAll('.nav-item[data-page]').forEach(el => {
       const p = el.dataset.page;
-      if (p === 'newtab') {
-        el.classList.toggle('closed', activePageTab !== 'newtab');
-        el.classList.toggle('active', activePageTab === 'newtab');
-      } else {
-        el.classList.toggle('closed', !openPageTabs.includes(p));
-        el.classList.toggle('active', activePageTab === p);
-      }
+      el.classList.toggle('closed', !openPageTabs.includes(p));
+      el.classList.toggle('active', activePageTab === p);
+    });
+    document.querySelectorAll('.browser-tab').forEach(el => {
+      el.classList.toggle('active', activePageTab === 'browser' && el.dataset.id === activeTabId);
     });
     document.querySelectorAll('.newtab-tile').forEach(t => {
       t.classList.toggle('is-closed', !openPageTabs.includes(t.dataset.page));
@@ -288,51 +287,95 @@
   window.renderPageTabs = renderPageTabs;
 
   function closePageTab(name) {
-    if (name === 'newtab') { showPage('home'); return; }
+    if (name === 'newtab') {
+      if (activeTabId) closeProxyTab(activeTabId); else showPage('home');
+      return;
+    }
     openPageTabs = openPageTabs.filter(p => p !== name);
     if (activePageTab === name) {
       const idx = PAGE_ORDER.indexOf(name);
       const next = [...PAGE_ORDER.slice(idx + 1), ...PAGE_ORDER.slice(0, idx)]
         .find(p => openPageTabs.includes(p));
-      showPage(next || 'newtab');
+      if (next) showPage(next);
+      else if (tabs.length) switchProxyTab(tabs[0].id);
+      else openBrowserTab();
     } else {
       renderPageTabs();
     }
   }
   window.closePageTab = closePageTab;
 
-  function showPage(name) {
-    // Opening a built-in page (re)opens its browser tab.
-    if (PAGE_ORDER.includes(name)) {
-      if (!openPageTabs.includes(name)) {
-        openPageTabs.push(name);
-        openPageTabs.sort((a, b) => PAGE_ORDER.indexOf(a) - PAGE_ORDER.indexOf(b));
-      }
-      activePageTab = name;
-    } else if (name === 'newtab') {
-      activePageTab = 'newtab';
+  // The one omnibox lives in the main toolbar. Built-in pages show their
+  // sulfuric:// address; browser tabs show the URL you actually entered
+  // (empty for a New Tab, ready for you to type a link into).
+  function syncOmnibox() {
+    const inp = $('proxyAddress');
+    if (!inp) return;
+    if (activePageTab === 'browser') {
+      const tab = getTab(activeTabId);
+      inp.value = tab?.url || '';
+      inp.placeholder = 'Search or enter a URL';
+    } else {
+      inp.value = `sulfuric://${activePageTab}`;
+      inp.placeholder = 'Search or enter a URL';
     }
+  }
+  window.syncOmnibox = syncOmnibox;
+
+  function omniboxGo() {
+    const inp = $('proxyAddress');
+    const raw = inp ? inp.value.trim() : '';
+    if (!raw) return;
+    const m = raw.match(/^sulfuric:\/\/(home|games|apps|settings|newtab|proxy)$/i);
+    if (m) {
+      const p = m[1].toLowerCase();
+      if (p === 'newtab' || p === 'proxy') openBrowserTab();
+      else showPage(p);
+      return;
+    }
+    if (activePageTab === 'browser') { proxyNavigate(raw); return; }
+    const cur = getTab(activeTabId);
+    if (cur && !cur.url) { switchProxyTab(cur.id); proxyNavigate(raw); }
+    else createProxyTab(raw);
+  }
+  window.omniboxGo = omniboxGo;
+
+  function openBrowserTab(initialUrl) {
+    return createProxyTab(initialUrl || undefined);
+  }
+  window.openBrowserTab = openBrowserTab;
+
+  function openLinkInBrowser(url) {
+    const cur = getTab(activeTabId);
+    if (cur && !cur.url && activePageTab === 'browser') {
+      proxyNavigate(url);
+    } else if (cur && !cur.url) {
+      switchProxyTab(cur.id);
+      proxyNavigate(url);
+    } else {
+      createProxyTab(url);
+    }
+  }
+  window.openLinkInBrowser = openLinkInBrowser;
+
+  function showPage(name) {
+    // There is no standalone proxy page anymore: "proxy" just means
+    // "show me a browser tab" in the main tab bar.
+    if (name === 'proxy' || name === 'newtab') { openBrowserTab(); return; }
+    if (!PAGE_ORDER.includes(name)) return;
+    // Opening a built-in page (re)opens its tab in the main tab bar.
+    if (!openPageTabs.includes(name)) {
+      openPageTabs.push(name);
+      openPageTabs.sort((a, b) => PAGE_ORDER.indexOf(a) - PAGE_ORDER.indexOf(b));
+    }
+    activePageTab = name;
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${name}`));
-    // On the Proxy page the outer omnibox hides (see CSS): the proxy's own
-    // address bar shows the URL you entered instead of sulfuric://proxy.
-    bodyEl()?.classList.toggle('on-proxy', name === 'proxy');
     renderPageTabs();
-    const titles = {
-      home: ['Home', 'sulfuric://home'],
-      proxy: ['Proxy', 'sulfuric://proxy'],
-      games: ['Games', 'sulfuric://games'],
-      apps: ['Apps', 'sulfuric://apps'],
-      settings: ['Settings', 'sulfuric://settings'],
-      newtab: ['New Tab', 'sulfuric://newtab']
-    };
-    const t = titles[name] || [name, ''];
-    $('pageTitle').textContent = t[0];
-    $('pageSub').textContent = t[1];
+    syncOmnibox();
     if (name === 'games' && allGames.length === 0) loadGames();
     if (name === 'apps') renderApps();
-    if (name === 'proxy') ensureProxyReady();
     // close mobile sidebar
-    document.querySelector('.sidebar').classList.remove('open');
+    document.querySelector('.sidebar')?.classList.remove('open');
   }
   window.showPage = showPage;
 
@@ -377,7 +420,8 @@
     bodyEl()?.classList.toggle('no-animations', !settings.animations);
     bodyEl()?.classList.toggle('compact', !!settings.compact);
     $('cursorGlow').style.display = settings.cursor ? 'block' : 'none';
-    if (settings.particles) startParticles(); else stopParticles();
+    syncParticleUI();
+    if (settings.particles) { stopParticles(); startParticles(); } else stopParticles();
     $('setParticles').checked = !!settings.particles;
     $('setCursor').checked = !!settings.cursor;
     $('setAnimations').checked = !!settings.animations;
@@ -398,9 +442,12 @@
     document.querySelectorAll('.engine-btn').forEach(b => b.classList.remove('active'));
     const active = $(`engine-${settings.engine}`);
     if (active) active.classList.add('active');
-    $('proxyEngineBadge').textContent = settings.engine === 'scramjet' ? '🚀' : '⚡';
-    $('metaEngine').textContent = `Engine: ${settings.engine === 'scramjet' ? 'Scramjet' : 'Ultraviolet'}`;
-    $('metaWisp').textContent = `Wisp: ${settings.wispUrl ? shortHost(settings.wispUrl) : 'not set'}`;
+    const badge = $('proxyEngineBadge');
+    if (badge) badge.textContent = settings.engine === 'scramjet' ? 'SJ' : 'UV';
+    const metaEngine = $('metaEngine');
+    if (metaEngine) metaEngine.textContent = `Engine: ${settings.engine === 'scramjet' ? 'Scramjet' : 'Ultraviolet'}`;
+    const metaWisp = $('metaWisp');
+    if (metaWisp) metaWisp.textContent = `Wisp: ${settings.wispUrl ? shortHost(settings.wispUrl) : 'not set'}`;
   }
 
   function syncHomeMeta() {
@@ -681,14 +728,14 @@
     tabs.push(tab);
 
     const tabEl = mkEl('div');
-    tabEl.className = 'proxy-tab';
+    tabEl.className = 'nav-item browser-tab';
     tabEl.dataset.id = id;
-    tabEl.innerHTML = `<span class="proxy-tab-favicon">⚡</span><span class="proxy-tab-title">New Tab</span><button class="proxy-tab-close" title="Close">×</button>`;
+    tabEl.innerHTML = `<span class="browser-tab-favicon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0 0z" fill="currentColor" stroke="none"/></svg></span><span class="nav-label browser-tab-title">New Tab</span><span class="tab-x" title="Close tab" role="button" aria-hidden="true">×</span>`;
     tabEl.addEventListener('click', (e) => {
-      if (e.target.closest('.proxy-tab-close')) { closeProxyTab(id); return; }
+      if (e.target.closest('.tab-x')) { closeProxyTab(id); return; }
       switchProxyTab(id);
     });
-    $('tabsScroll').appendChild(tabEl);
+    $('browserTabs').appendChild(tabEl);
 
     const iframe = mkEl('iframe');
     iframe.className = 'proxy-iframe';
@@ -706,16 +753,18 @@
   window.createProxyTab = createProxyTab;
 
   function getTab(id) { return tabs.find(t => t.id === id); }
-  function getTabEl(id) { return $('tabsScroll').querySelector(`.proxy-tab[data-id="${id}"]`); }
+  function getTabEl(id) { return $('browserTabs')?.querySelector(`.browser-tab[data-id="${id}"]`); }
   function getFrame(id) { return $('proxyFrameWrap').querySelector(`.proxy-iframe[data-id="${id}"]`); }
 
   function switchProxyTab(id) {
     activeTabId = id;
-    document.querySelectorAll('.proxy-tab').forEach(el => el.classList.toggle('active', el.dataset.id === id));
-    document.querySelectorAll('.proxy-iframe').forEach(el => el.classList.toggle('active', el.dataset.id === id && !!getTab(el.dataset.id)?.url));
+    activePageTab = 'browser';
     const tab = getTab(id);
-    $('proxyAddress').value = tab?.url || '';
-    $('proxyEmpty').classList.toggle('hidden', !!(tab && tab.url));
+    document.querySelectorAll('.proxy-iframe').forEach(el => el.classList.toggle('active', el.dataset.id === id && !!getTab(el.dataset.id)?.url));
+    // Empty browser tabs show the New Tab page; loaded tabs show the viewport.
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === (tab?.url ? 'page-proxy' : 'page-newtab')));
+    renderPageTabs();
+    syncOmnibox();
     updateProxyStatus();
   }
   window.switchProxyTab = switchProxyTab;
@@ -727,13 +776,17 @@
     tabs.splice(idx, 1);
     getTabEl(id)?.remove();
     getFrame(id)?.remove();
-    if (tabs.length === 0) {
-      createProxyTab();
-      return;
-    }
     if (wasActive) {
-      const next = tabs[Math.max(0, idx-1)];
-      switchProxyTab(next.id);
+      const cand = tabs[idx] || tabs[idx - 1];
+      if (cand) {
+        switchProxyTab(cand.id);
+      } else {
+        const nextBuiltIn = PAGE_ORDER.find(p => openPageTabs.includes(p));
+        if (nextBuiltIn) showPage(nextBuiltIn);
+        else openBrowserTab();
+      }
+    } else {
+      renderPageTabs();
     }
   }
   window.closeProxyTab = closeProxyTab;
@@ -741,17 +794,15 @@
   function updateTabUI(id) {
     const tab = getTab(id); if (!tab) return;
     const el = getTabEl(id); if (!el) return;
-    el.querySelector('.proxy-tab-title').textContent = tab.loading ? 'Loading...' : (tab.title || shortHost(tab.url) || 'New Tab');
-    const fav = el.querySelector('.proxy-tab-favicon');
+    el.querySelector('.browser-tab-title').textContent = tab.loading ? 'Loading...' : (tab.title || shortHost(tab.url) || 'New Tab');
+    const fav = el.querySelector('.browser-tab-favicon');
     if (tab.url) {
       const ico = faviconFor(tab.url);
-      fav.innerHTML = `<img src="${esc(ico)}" style="width:16px;height:16px;border-radius:3px" onerror="this.parentNode.textContent='🌐'" />`;
-    } else {
-      fav.textContent = '⚡';
+      fav.innerHTML = `<img src="${esc(ico)}" alt="" onerror="this.remove()" />`;
     }
-    if (activeTabId === id) {
-      $('proxyAddress').value = tab.url || '';
-      $('proxyEmpty').classList.toggle('hidden', !!tab.url);
+    if (activeTabId === id && activePageTab === 'browser') {
+      syncOmnibox();
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === (tab.url ? 'page-proxy' : 'page-newtab')));
     }
   }
 
@@ -785,6 +836,7 @@
     const tab = getTab(activeTabId);
     const frame = getFrame(activeTabId);
     if (!tab || !frame) return;
+    if (activePageTab !== 'browser') switchProxyTab(activeTabId);
 
     const ok = await ensureProxyReady();
     if (!ok) { showToast('Proxy is not ready. Check Wisp settings.', 'error'); return; }
@@ -796,7 +848,6 @@
     tab.loading = true;
     tab.history.push(url);
     tab.historyIndex = tab.history.length - 1;
-    $('proxyEmpty').classList.add('hidden');
     frame.classList.add('active');
     updateTabUI(activeTabId);
     updateProxyStatus(`Loading ${shortHost(url)}...`);
@@ -808,7 +859,6 @@
       console.error('Navigate error', e);
       tab.loading = false;
       frame.classList.remove('active');
-      $('proxyEmpty').classList.remove('hidden');
       updateTabUI(activeTabId);
       showToast('Failed to open URL: ' + (e.message||e), 'error');
     }
@@ -816,27 +866,30 @@
   window.proxyNavigate = () => proxyNavigate();
 
   function proxyBack() {
+    if (activePageTab !== 'browser') { try { history.back(); } catch {} return; }
     const frame = getFrame(activeTabId);
     try { frame?.contentWindow?.history.back(); } catch { showToast('Cannot go back in this tab'); }
   }
   function proxyForward() {
+    if (activePageTab !== 'browser') { try { history.forward(); } catch {} return; }
     const frame = getFrame(activeTabId);
     try { frame?.contentWindow?.history.forward(); } catch { showToast('Cannot go forward in this tab'); }
   }
   function proxyReload() {
+    if (activePageTab !== 'browser') { location.reload(); return; }
     const frame = getFrame(activeTabId);
     try { frame?.contentWindow?.location.reload(); } catch { if (frame?.src) frame.src = frame.src; }
   }
   function proxyHome() {
+    // On a browser tab, Home goes back to that tab's New Tab page.
+    // On a built-in page, Home goes to sulfuric://home.
+    if (activePageTab !== 'browser') { showPage('home'); return; }
     const tab = getTab(activeTabId);
     if (tab) { tab.url = ''; tab.title = 'New Tab'; }
     const frame = getFrame(activeTabId);
-    if (frame) frame.removeAttribute('src');
-    const newFrame = getFrame(activeTabId);
-    if (newFrame) { newFrame.src = 'about:blank'; newFrame.classList.remove('active'); }
-    $('proxyAddress').value = '';
-    $('proxyEmpty').classList.remove('hidden');
+    if (frame) { frame.removeAttribute('src'); frame.classList.remove('active'); }
     updateTabUI(activeTabId);
+    switchProxyTab(activeTabId);
     updateProxyStatus();
   }
   function proxyFullscreen() {
@@ -874,18 +927,15 @@
         <span class="quick-link-name">${esc(item.name)}</span>
       </button>`).join('');
 
-    $('proxyQuickGrid').innerHTML = QUICK_LINKS.slice(0,8).map(item => `
+    const pq = $('proxyQuickGrid');
+    if (pq) pq.innerHTML = QUICK_LINKS.slice(0,8).map(item => `
       <button class="proxy-quick-item" onclick="window.__openQuick('${esc(item.url)}')">${esc(item.name)}</button>`).join('');
 
     const nt = $('newtabQuickLinks');
     if (nt) nt.innerHTML = q.innerHTML;
   }
   function openQuick(url) {
-    showPage('proxy');
-    ensureProxyReady().then(() => {
-      if (!activeTabId) createProxyTab();
-      proxyNavigate(url);
-    });
+    openLinkInBrowser(url);
   }
   window.__openQuick = openQuick;
 
@@ -1060,9 +1110,18 @@
   }
   window.loadMoreGames = loadMoreGames;
 
+  function gameIconUrl(g) {
+    if (g.image) return g.image;
+    try {
+      const host = new URL(g.url).hostname;
+      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
+    } catch { return ''; }
+  }
+
   function gameCardHTML(g) {
-    const thumb = g.image ? `<img class="game-thumb" src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />` : '';
-    const fallback = `<div class="game-thumb-fallback" style="${g.image?'display:none':''}"><span>${esc(g.name.slice(0,1))}</span></div>`;
+    const icon = gameIconUrl(g);
+    const thumb = icon ? `<img class="${g.image ? 'game-thumb' : 'game-thumb-icon'}" src="${esc(icon)}" alt="${esc(g.name)} icon" loading="lazy" onerror="this.style.display='none'" />` : '';
+    const fallback = `<div class="game-thumb-fallback"><span>${esc(g.name.slice(0,1))}</span></div>`;
     const fav = gameFavorites.includes(g.id) ? '★' : '☆';
     return `
       <div class="game-card" onclick="window.__openGame('${esc(g.id)}')" title="${esc(g.name)}">
@@ -1084,7 +1143,8 @@
     const wrap = $('featuredGames');
     const picks = (allGames.filter(g=>g.featured).slice(0,6).length ? allGames.filter(g=>g.featured) : allGames).slice(0,6);
     wrap.innerHTML = picks.map(g => {
-      const img = g.image ? `<img class="mini-game-thumb" src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy" onerror="this.replaceWith(Object.assign(window.__mkEl('div'),{className:'mini-game-thumb',style:'display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent)',textContent:'${esc(g.name.slice(0,1))}'}))" />`
+      const icon = gameIconUrl(g);
+      const img = icon ? `<img class="mini-game-thumb" src="${esc(icon)}" alt="${esc(g.name)} icon" loading="lazy" style="${g.image ? '' : 'object-fit:contain;padding:18px;'}" onerror="this.replaceWith(Object.assign(window.__mkEl('div'),{className:'mini-game-thumb',style:'display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent)',textContent:'${esc(g.name.slice(0,1))}'}))" />`
         : `<div class="mini-game-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--accent)">${esc(g.name.slice(0,1))}</div>`;
       return `<div class="mini-game-card" onclick="window.__openGame('${esc(g.id)}')">${img}<div class="mini-game-name">${esc(g.name)}</div></div>`;
     }).join('');
@@ -1094,11 +1154,9 @@
     const g = allGames.find(x => x.id === id);
     if (!g) return;
     currentGame = g;
-    $('gameModalTitle').textContent = g.name;
-    $('gameFrame').src = g.url;
-    $('gameModal').classList.add('open');
-    addRecent(g.url, '🎮 ' + g.name);
-    // track game recent separately? reuse recents
+    // Games open in the proxy itself, in a main-tab-bar browser tab.
+    openLinkInBrowser(g.url);
+    addRecent(g.url, g.name);
   }
   window.__openGame = openGame;
 
@@ -1173,7 +1231,7 @@
     reader.onload = () => {
       try {
         const data = JSON.parse(reader.result);
-        if (data.settings) { settings = { ...DEFAULTS, ...data.settings, customTheme: { ...DEFAULTS.customTheme, ...(data.settings.customTheme||{}) } }; saveSettings(); }
+        if (data.settings) { settings = { ...DEFAULTS, ...data.settings, customTheme: { ...DEFAULTS.customTheme, ...(data.settings.customTheme||{}) }, particleOptions: { ...DEFAULTS.particleOptions, ...(data.settings.particleOptions||{}) } }; saveSettings(); }
         if (data.recents) { recents = data.recents; saveJSON(RECENT_KEY, recents); }
         if (data.favorites) { favorites = data.favorites; saveJSON(FAV_KEY, favorites); }
         if (data.gameFavorites) { gameFavorites = data.gameFavorites; saveJSON(GAME_FAV_KEY, gameFavorites); }
@@ -1209,58 +1267,151 @@
   }
   window.resetAllSettings = resetAllSettings;
   // ---------- Particles ----------
+  function particleOpts() {
+    return { ...DEFAULTS.particleOptions, ...(settings.particleOptions || {}) };
+  }
+
+  function syncParticleUI() {
+    const o = particleOpts();
+    const set = (id, v) => { const el = $(id); if (el) el.value = v; };
+    const pct = (id, v) => { const el = $(id); if (el) el.textContent = Math.round(v * 100) + '%'; };
+    set('particleStyle', o.style);
+    set('particleDensity', Math.round(o.density * 100)); pct('particleDensityVal', o.density);
+    set('particleSpeed', Math.round(o.speed * 100)); pct('particleSpeedVal', o.speed);
+    set('particleSize', Math.round(o.size * 100)); pct('particleSizeVal', o.size);
+    set('particleOpacity', Math.round(o.opacity * 100)); pct('particleOpacityVal', o.opacity);
+    set('particleColorMode', o.colorMode);
+    if (/^#[0-9a-f]{6}$/i.test(o.customColor || '')) set('particleCustomColor', o.customColor);
+  }
+
+  function updateParticleOption(key, value) {
+    settings.particleOptions = { ...particleOpts(), [key]: value };
+    saveSettings();
+    applyRuntimeSettings();
+  }
+  window.updateParticleOption = updateParticleOption;
+
   function startParticles() {
     const canvas = $('particle-canvas');
     if (!canvas) return;
     if (particleRAF) return;
     const ctx = canvas.getContext('2d');
-    let w=0,h=0, particles=[];
-    const N = () => Math.min(90, Math.floor((window.innerWidth*window.innerHeight)/18000));
+    const o = particleOpts();
+    let w = 0, h = 0, particles = [];
+    const density = Math.min(2.2, Math.max(0.05, +o.density || 1));
+    const speed = Math.min(3, Math.max(0, +o.speed || 0));
+    const sizeMul = Math.min(2.6, Math.max(0.2, +o.size || 1));
+    const opacity = Math.min(1, Math.max(0.05, +o.opacity || 0.85));
+    const style = ['web', 'stars', 'embers', 'drift'].includes(o.style) ? o.style : 'web';
 
-    function resize(){
+    function count() {
+      const base = (window.innerWidth * window.innerHeight) / 18000;
+      const cap = style === 'web' ? 110 : 240;
+      return Math.max(0, Math.min(cap, Math.floor(base * density)));
+    }
+    function resize() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
+      particles = Array.from({ length: count() }, mk);
     }
-    function mk(){ return {
-      x: Math.random()*w, y: Math.random()*h,
-      vx: (Math.random()-0.5)*0.35, vy: (Math.random()-0.5)*0.35,
-      r: Math.random()*2.2 + 0.6, a: Math.random()*0.5 + 0.2
-    }; }
-    function init(){ resize(); particles = Array.from({length:N()}, mk); }
-    function color() {
-      const cs = getComputedStyle(document.documentElement);
-      return cs.getPropertyValue('--glow').trim() || '#eef06a';
-    }
-    function draw(){
-      if (!settings.particles) { stopParticles(); return; }
-      ctx.clearRect(0,0,w,h);
-      const c = color();
-      // dots
-      for (const p of particles) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < -10) p.x = w+10; if (p.x > w+10) p.x = -10;
-        if (p.y < -10) p.y = h+10; if (p.y > h+10) p.y = -10;
-        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-        ctx.fillStyle = c; ctx.globalAlpha = p.a; ctx.fill();
+    function mk() {
+      const p = {
+        x: Math.random() * w, y: Math.random() * h,
+        phase: Math.random() * Math.PI * 2,
+        tw: 0.5 + Math.random() * 1.5,
+        a: Math.random() * 0.5 + 0.25
+      };
+      if (style === 'embers') {
+        p.vy = -(0.25 + Math.random() * 0.9);
+        p.vx = (Math.random() - 0.5) * 0.3;
+        p.r = Math.random() * 1.8 + 0.6;
+      } else if (style === 'drift') {
+        p.vx = (Math.random() - 0.5) * 0.25;
+        p.vy = -(0.08 + Math.random() * 0.3);
+        p.r = Math.random() * 9 + 3;
+        p.a = Math.random() * 0.16 + 0.05;
+      } else if (style === 'stars') {
+        p.vx = (Math.random() - 0.5) * 0.06;
+        p.vy = (Math.random() - 0.5) * 0.06;
+        p.r = Math.random() * 1.4 + 0.4;
+      } else {
+        p.vx = (Math.random() - 0.5) * 0.35;
+        p.vy = (Math.random() - 0.5) * 0.35;
+        p.r = Math.random() * 2.2 + 0.6;
       }
-      // lines
+      return p;
+    }
+    function color() {
+      if (o.colorMode === 'custom' && o.customColor) return o.customColor;
+      if (o.colorMode === 'white') return '#ffffff';
+      if (o.colorMode === 'sulfur') return '#e6e33a';
+      const cs = getComputedStyle(document.documentElement);
+      const prop = o.colorMode === 'accent' ? '--accent' : '--glow';
+      return cs.getPropertyValue(prop).trim() || '#eef06a';
+    }
+    function draw(ts) {
+      if (!settings.particles) { stopParticles(); return; }
+      const t = (ts || 0) / 1000;
+      const c = color();
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = c;
       ctx.globalAlpha = 1;
-      for (let i=0;i<particles.length;i++){
-        for (let j=i+1;j<particles.length;j++){
-          const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
-          const d = Math.sqrt(dx*dx+dy*dy);
-          if (d < 120) {
-            ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y);
-            ctx.strokeStyle = c; ctx.globalAlpha = (1 - d/120) * 0.18; ctx.lineWidth = 1; ctx.stroke();
+      for (const p of particles) {
+        if (style === 'embers') {
+          p.y += p.vy * speed;
+          p.x += (p.vx + Math.sin(t * 1.7 + p.phase) * 0.18) * speed;
+          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 12; if (p.x > w + 12) p.x = -12;
+          const flicker = 0.55 + 0.45 * Math.sin(t * 4 * p.tw + p.phase);
+          ctx.globalAlpha = Math.max(0, p.a * flicker) * opacity;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * sizeMul, 0, Math.PI * 2); ctx.fill();
+        } else if (style === 'stars') {
+          p.x += p.vx * speed; p.y += p.vy * speed;
+          if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10; if (p.y > h + 10) p.y = -10;
+          const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * p.tw * 2 + p.phase));
+          ctx.globalAlpha = p.a * twinkle * opacity;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * sizeMul, 0, Math.PI * 2); ctx.fill();
+        } else if (style === 'drift') {
+          p.x += (p.vx + Math.sin(t * 0.6 + p.phase) * 0.12) * speed;
+          p.y += p.vy * speed;
+          if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+          if (p.x < -20) p.x = w + 20; if (p.x > w + 20) p.x = -20;
+          ctx.globalAlpha = p.a * opacity;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * sizeMul, 0, Math.PI * 2); ctx.fill();
+        } else {
+          p.x += p.vx * speed; p.y += p.vy * speed;
+          if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10; if (p.y > h + 10) p.y = -10;
+          ctx.globalAlpha = p.a * opacity;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * sizeMul, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (style === 'web') {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = c;
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 120) {
+              ctx.globalAlpha = (1 - d / 120) * 0.18 * opacity;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
           }
         }
       }
       ctx.globalAlpha = 1;
       particleRAF = requestAnimationFrame(draw);
     }
+    if (window.__particleResize) window.removeEventListener('resize', window.__particleResize);
     window.__particleResize = resize;
     window.addEventListener('resize', resize);
-    init();
+    resize();
     particleRAF = requestAnimationFrame(draw);
   }
   function stopParticles() {
@@ -1283,14 +1434,15 @@
     $('homeSearch').addEventListener('keydown', (e)=>{ if(e.key==='Enter') homeSearchGo(); });
     const ntSearch = $('newtabSearch');
     if (ntSearch) ntSearch.addEventListener('keydown', (e)=>{ if(e.key==='Enter') newtabSearchGo(); });
-    $('proxyAddress').addEventListener('keydown', (e)=>{ if(e.key==='Enter') proxyNavigate(); });
+    $('proxyAddress')?.addEventListener('keydown', (e)=>{ if(e.key==='Enter') omniboxGo(); });
     $('gameSearch').addEventListener('input', ()=> applyGameFilters());
     $('gameSort').addEventListener('change', ()=> applyGameFilters());
     document.addEventListener('keydown', handlePanicKey);
     document.addEventListener('keydown', (e)=>{
       if (e.altKey && e.key.toLowerCase()==='h') { e.preventDefault(); showPage('home'); }
       if (e.altKey && e.key.toLowerCase()==='g') { e.preventDefault(); showPage('games'); }
-      if (e.altKey && e.key.toLowerCase()==='p') { e.preventDefault(); showPage('proxy'); }
+      if (e.altKey && e.key.toLowerCase()==='p') { e.preventDefault(); openBrowserTab(); }
+      if (e.altKey && e.key.toLowerCase()==='t') { e.preventDefault(); openBrowserTab(); }
       if (e.altKey && e.key.toLowerCase()==='s') { e.preventDefault(); showPage('settings'); }
     });
     $('gameModal').addEventListener('click', (e)=>{ if(e.target === $('gameModal')) closeGameModal(); });
@@ -1337,8 +1489,8 @@
       settings.engine = 'ultraviolet';
       saveSettings();
     }
-    // create initial tab
-    createProxyTab();
+    // No browser tab at startup: they are created by the + button,
+    // links, games, or by typing in the omnibox.
 
     // show home
     showPage('home');

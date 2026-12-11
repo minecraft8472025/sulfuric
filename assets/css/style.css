@@ -75,6 +75,7 @@ a { color: var(--accent); }
   border-radius: 18px;
   overflow: hidden;
   background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
   box-shadow: 0 24px 70px rgba(0,0,0,0.45), 0 0 60px rgba(var(--accent-rgb),0.06);
 }
 /* Top chrome: a single tab-bar row at the very top of the window
@@ -93,7 +94,7 @@ a { color: var(--accent); }
   flex: 1; min-width: 0; min-height: 0;
   display: flex; flex-direction: column;
   overflow: hidden;
-  background: var(--bg);
+  background: transparent;
 }
 /* Brand (titlebar left) */
 .brand {
@@ -134,6 +135,19 @@ a { color: var(--accent); }
 .nav-icon { font-size: 0.95rem; width: 18px; text-align: center; flex-shrink: 0; }
 .tab-x { opacity: 0; font-size: 0.8rem; line-height: 1; margin-left: 2px; transition: opacity var(--transition); }
 .nav-item.active .tab-x, .nav-item:hover .tab-x { opacity: 0.75; }
+/* Browser (site) tabs live in the same main tab bar as the built-in pages */
+.browser-tabs { display: flex; align-items: flex-end; gap: 4px; min-width: 0; }
+.browser-tab { max-width: 210px; }
+.browser-tab .nav-label { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.browser-tab-favicon { display: flex; align-items: center; color: var(--accent); flex-shrink: 0; }
+.browser-tab-favicon svg, .browser-tab-favicon img { width: 15px; height: 15px; border-radius: 3px; }
+.new-tab-btn-main {
+  width: 32px; height: 32px; margin-bottom: 5px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 9px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text);
+  transition: all var(--transition);
+}
+.new-tab-btn-main:hover { background: rgba(var(--accent-rgb),0.14); border-color: rgba(var(--accent-rgb),0.35); }
 
 .sidebar-bottom {
   order: 2; margin: 0 0 7px auto; padding: 0; border-top: none;
@@ -192,7 +206,7 @@ a { color: var(--accent); }
 }
 
 /* Pages */
-.page { display: none; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 22px 24px; background: var(--bg); }
+.page { display: none; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 22px 24px; background: transparent; }
 .page.active { display: block; animation: pageIn 0.28s ease; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -462,6 +476,12 @@ a { color: var(--accent); }
 .game-thumb { width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.35s ease; }
 .game-card:hover .game-thumb { transform: scale(1.04); }
 .game-thumb-fallback { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:2.2rem; font-weight:900; color: var(--accent); }
+.game-thumb-icon {
+  position: absolute; inset: 0; margin: auto; width: 88px; height: 88px; max-width: 55%; max-height: 70%;
+  object-fit: contain; z-index: 1; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.35));
+  transition: transform 0.35s ease;
+}
+.game-card:hover .game-thumb-icon { transform: scale(1.07); }
 .game-card-overlay {
   position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
   background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.1)); opacity:0; transition: opacity var(--transition);
@@ -682,10 +702,18 @@ a { color: var(--accent); }
 .newtab-tile-url { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, Menlo, Consolas, monospace; }
 .newtab-tile.is-closed { opacity: 0.55; }
 
-/* On the Proxy page the outer omnibox bar hides: the proxy's own address
-   bar (showing the URL you actually entered) is the one toolbar. */
-body.on-proxy .topbar { display: none; }
-/* ...and the proxy viewport fills the whole tab, edge to edge. */
+/* Main omnibox (the one address bar, in the toolbar under the tab bar) */
+.browser-nav-controls { gap: 6px; flex-shrink: 0; }
+.omnibox-shell { flex: 1; min-width: 0; }
+.omnibox-lock { color: var(--muted); display: flex; flex-shrink: 0; }
+
+/* Particle settings controls */
+.range-wrap { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.range-wrap input[type="range"] { width: 150px; accent-color: var(--accent); cursor: pointer; }
+.range-wrap input[type="color"] { width: 42px; height: 32px; border: none; background: transparent; padding: 0; cursor: pointer; }
+.range-val { font-size: 0.78rem; color: var(--muted); min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The proxy viewport fills the whole tab, edge to edge. */
 #page-proxy { padding: 0; }
 #page-proxy.active { display: flex; flex-direction: column; }
 
