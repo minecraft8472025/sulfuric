@@ -26,7 +26,6 @@
     
     <aside class="sidebar">
       <div class="brand" onclick="showPage('home')" title="Sulfuric Proxy">
-        <div class="win-dots" aria-hidden="true"><span class="dot-r" /><span class="dot-y" /><span class="dot-g" /></div>
         <div class="brand-logo">
           <svg viewBox="0 0 100 100" role="img" aria-label="Sulfuric Proxy logo" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -76,9 +75,6 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M18 13v5H5V5h5" /><path d="M15 3h6v6" /><path d="M10 14 21 3" /></svg> about:blank
         </button>
         <div class="sidebar-note">jsDelivr static build</div>
-        <div class="win-controls">
-          <span aria-hidden="true">—</span><span aria-hidden="true">▢</span><span class="win-close" onclick="openPanic()" title="Close (panic redirect)" role="button">×</span>
-        </div>
       </div>
     </aside>
 

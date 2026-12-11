@@ -313,6 +313,9 @@
       activePageTab = 'newtab';
     }
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${name}`));
+    // On the Proxy page the outer omnibox hides (see CSS): the proxy's own
+    // address bar shows the URL you entered instead of sulfuric://proxy.
+    bodyEl()?.classList.toggle('on-proxy', name === 'proxy');
     renderPageTabs();
     const titles = {
       home: ['Home', 'sulfuric://home'],
