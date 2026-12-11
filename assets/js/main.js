@@ -116,6 +116,10 @@
   let currentGame = null;
   let tabs = [];
   let activeTabId = null;
+  // Built-in page tabs (browser-style): which sulfuric:// pages are open + active
+  const PAGE_ORDER = ['home', 'proxy', 'games', 'apps', 'settings'];
+  let openPageTabs = [...PAGE_ORDER];
+  let activePageTab = 'home';
   let tabSeq = 1;
   let bareMuxConn = null;
   let proxyReady = false;
@@ -266,15 +270,57 @@
   }
   window.__setTheme = applyTheme;
   // ---------- Navigation / UI ----------
+  function renderPageTabs() {
+    document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+      const p = el.dataset.page;
+      if (p === 'newtab') {
+        el.classList.toggle('closed', activePageTab !== 'newtab');
+        el.classList.toggle('active', activePageTab === 'newtab');
+      } else {
+        el.classList.toggle('closed', !openPageTabs.includes(p));
+        el.classList.toggle('active', activePageTab === p);
+      }
+    });
+    document.querySelectorAll('.newtab-tile').forEach(t => {
+      t.classList.toggle('is-closed', !openPageTabs.includes(t.dataset.page));
+    });
+  }
+  window.renderPageTabs = renderPageTabs;
+
+  function closePageTab(name) {
+    if (name === 'newtab') { showPage('home'); return; }
+    openPageTabs = openPageTabs.filter(p => p !== name);
+    if (activePageTab === name) {
+      const idx = PAGE_ORDER.indexOf(name);
+      const next = [...PAGE_ORDER.slice(idx + 1), ...PAGE_ORDER.slice(0, idx)]
+        .find(p => openPageTabs.includes(p));
+      showPage(next || 'newtab');
+    } else {
+      renderPageTabs();
+    }
+  }
+  window.closePageTab = closePageTab;
+
   function showPage(name) {
+    // Opening a built-in page (re)opens its browser tab.
+    if (PAGE_ORDER.includes(name)) {
+      if (!openPageTabs.includes(name)) {
+        openPageTabs.push(name);
+        openPageTabs.sort((a, b) => PAGE_ORDER.indexOf(a) - PAGE_ORDER.indexOf(b));
+      }
+      activePageTab = name;
+    } else if (name === 'newtab') {
+      activePageTab = 'newtab';
+    }
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${name}`));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === name));
+    renderPageTabs();
     const titles = {
-      home: ['Home', 'Welcome to Sulfuric Proxy'],
-      proxy: ['Proxy', 'Browse the web with UV or Scramjet'],
-      games: ['Games', 'Play a huge library of games'],
-      apps: ['Apps', 'Quick-launch popular apps'],
-      settings: ['Settings', 'Customize everything']
+      home: ['Home', 'sulfuric://home'],
+      proxy: ['Proxy', 'sulfuric://proxy'],
+      games: ['Games', 'sulfuric://games'],
+      apps: ['Apps', 'sulfuric://apps'],
+      settings: ['Settings', 'sulfuric://settings'],
+      newtab: ['New Tab', 'sulfuric://newtab']
     };
     const t = titles[name] || [name, ''];
     $('pageTitle').textContent = t[0];
@@ -827,6 +873,9 @@
 
     $('proxyQuickGrid').innerHTML = QUICK_LINKS.slice(0,8).map(item => `
       <button class="proxy-quick-item" onclick="window.__openQuick('${esc(item.url)}')">${esc(item.name)}</button>`).join('');
+
+    const nt = $('newtabQuickLinks');
+    if (nt) nt.innerHTML = q.innerHTML;
   }
   function openQuick(url) {
     showPage('proxy');
@@ -848,8 +897,14 @@
   }
   function renderRecents() {
     const wrap = $('recentList');
-    if (!recents.length) { wrap.innerHTML = '<div class="empty-note">No recent sites yet. Search something above!</div>'; return; }
-    wrap.innerHTML = recents.map(r => `
+    const ntWrap = $('newtabRecentList');
+    if (!recents.length) {
+      const empty = '<div class="empty-note">No recent sites yet. Search something above!</div>';
+      wrap.innerHTML = empty;
+      if (ntWrap) ntWrap.innerHTML = empty;
+      return;
+    }
+    const html = recents.map(r => `
       <div class="recent-item" onclick="window.__openQuick('${esc(r.url)}')">
         <div class="recent-icon"><img src="${esc(faviconFor(r.url))}" alt="" onerror="this.style.display='none';this.parentNode.textContent='🌐'" /></div>
         <div class="recent-meta">
@@ -857,6 +912,8 @@
           <div class="recent-url">${esc(shortHost(r.url))}</div>
         </div>
       </div>`).join('');
+    wrap.innerHTML = html;
+    if (ntWrap) ntWrap.innerHTML = html;
   }
   function clearRecents() {
     recents = []; saveJSON(RECENT_KEY, recents); renderRecents(); showToast('Recents cleared');
@@ -869,6 +926,14 @@
     openQuick(normalizeUrl(v));
   }
   window.homeSearchGo = homeSearchGo;
+
+  function newtabSearchGo() {
+    const el = $('newtabSearch');
+    const v = el ? el.value.trim() : '';
+    if (!v) return;
+    openQuick(normalizeUrl(v));
+  }
+  window.newtabSearchGo = newtabSearchGo;
   // ---------- Games ----------
   async function loadGames() {
     const grid = $('gamesGrid');
@@ -1213,6 +1278,8 @@
   // ---------- Init ----------
   function bindEvents() {
     $('homeSearch').addEventListener('keydown', (e)=>{ if(e.key==='Enter') homeSearchGo(); });
+    const ntSearch = $('newtabSearch');
+    if (ntSearch) ntSearch.addEventListener('keydown', (e)=>{ if(e.key==='Enter') newtabSearchGo(); });
     $('proxyAddress').addEventListener('keydown', (e)=>{ if(e.key==='Enter') proxyNavigate(); });
     $('gameSearch').addEventListener('input', ()=> applyGameFilters());
     $('gameSort').addEventListener('change', ()=> applyGameFilters());

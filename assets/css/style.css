@@ -662,6 +662,38 @@ a { color: var(--accent); }
   pointer-events:none; z-index: 2; opacity: 0.8; transition: opacity 0.2s;
 }
 
+/* Built-in page tabs: closed tabs (and the transient New Tab tab) */
+.nav-item.closed { display: none; }
+.nav-icon svg { display: block; margin: 0 auto; }
+.sidebar-ghost svg { flex-shrink: 0; }
+.icon-btn svg { display: block; }
+.settings-nav-btn svg { vertical-align: -3px; margin-right: 2px; }
+
+/* New Tab page (sulfuric://newtab) */
+.newtab-hero { text-align: center; padding: 30px 0 6px; max-width: 720px; margin: 0 auto; }
+.newtab-mark {
+  width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 18px;
+  display: grid; place-items: center;
+  background: rgba(var(--accent-rgb),0.12); border: 1px solid rgba(var(--accent-rgb),0.3); color: var(--accent);
+}
+.newtab-mark svg { width: 34px; height: 34px; }
+.newtab-title { margin: 0 0 6px; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; letter-spacing: -0.03em; }
+.newtab-sub { margin: 0; color: var(--muted); font-size: 0.82rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.newtab-search { max-width: 640px; margin: 22px auto 4px; text-align: left; }
+.newtab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 26px 0 30px; }
+.newtab-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 18px; border-radius: 16px; text-align: left;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text);
+  transition: all var(--transition);
+}
+.newtab-tile:hover { transform: translateY(-3px); border-color: rgba(var(--accent-rgb),0.35); background: rgba(var(--accent-rgb),0.06); }
+.newtab-tile-icon { color: var(--accent); display: flex; }
+.newtab-tile-icon svg { width: 22px; height: 22px; }
+.newtab-tile-name { font-weight: 800; font-size: 0.95rem; }
+.newtab-tile-url { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, Menlo, Consolas, monospace; }
+.newtab-tile.is-closed { opacity: 0.55; }
+
 /* Responsive */
 @media (max-width: 1100px) {
   .brand-sub { display: none; }
