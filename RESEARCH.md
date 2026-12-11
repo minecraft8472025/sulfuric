@@ -1,16 +1,16 @@
-# PikachuProxy - Finalized Plan (pre-build)
+# Sulfuric Proxy - Finalized Plan (pre-build)
 
 ## Summary
-**PikachuProxy** is a modern, static (no-backend-you-host) web game + proxy site with a Signal-inspired theme, no ads, and "best-of" features from DogeUB/Cherri/UV-Static style projects.
+**Sulfuric Proxy** is a modern, static (no-backend-you-host) web game + proxy site with a Signal-inspired theme, no ads, and "best-of" features from DogeUB/Cherri/UV-Static style projects.
 
-- Repo name (planned): `pikachuproxy` (public GitHub repo, owner: `minecraft8472025`)
-- Local repo: initialized (`/home/pikachufan847pi/pikachuproxy`)
+- Repo name (planned): `sulfuric` (public GitHub repo, owner: `minecraft8472025`)
+- Local repo: initialized (`/home/pikachufan847pi/sulfuric`)
 - Build/push status: **not pushed yet** (waiting for final go-ahead after plan confirmation)
 
 ## Confirmed choices (from user)
 1. **No backend:** OK. Site is static; proxy uses a public/external Wisp server (configurable presets + custom).
 2. **Scope:** Everything (Home + Proxy/Browser + Games + Apps + Settings).
-3. **Name:** PikachuProxy.
+3. **Name:** Sulfuric Proxy.
 4. **Games:** Lots of games (large catalog).
 5. **Proxy engines:** Both UV + Scramjet.
 6. **Hosting/access:** User said "fine GH Pages if you must but i can only access it from jsdelivr". (Needs a deployment workaround; see notes below.)
@@ -24,7 +24,7 @@ A real UV/Scramjet proxy is service-worker based and must run on a proper app or
 **Planned workaround (to support jsDelivr-only access):**
 - Primary working deployment: **GitHub Pages** (full app, SW proxy works).
 - Add a **jsDelivr-accessible launcher** (e.g. `loader.html` / `loader.svg` entry) hosted in the repo so it can be opened via jsDelivr. Launcher will:
-  - provide an "Open PikachuProxy" button that opens the app in an **about:blank** tab (cloaked) or new window,
+  - provide an "Open Sulfuric Proxy" button that opens the app in an **about:blank** tab (cloaked) or new window,
   - attempt to load the GH Pages version first (best for proxy), and also support a jsDelivr/static mode for the UI/games where possible.
 - Make all asset paths relative so the site works when hosted on GH Pages and when mirrored.
 - If GH Pages is blocked but jsDelivr is not, the launcher can still be used from jsDelivr; proxy functionality may depend on whether the SW can register in that mode. (We will test/handle gracefully and show clear status.)
@@ -36,13 +36,13 @@ A real UV/Scramjet proxy is service-worker based and must run on a proper app or
 ### Global / UX
 - No ads, no tracking bloat.
 - Modern glassy/electric UI, responsive (desktop + mobile).
-- Pikachu/Signal branding: logo/wordmark, favicon, loading screen.
+- Electric/Signal branding: logo/wordmark, favicon, loading screen.
 - Particle background (electric sparks/nodes) with toggle + reduced-motion/perf mode.
 - Smooth transitions, toasts/notifications, keyboard shortcuts.
 - PWA-friendly metadata where possible (static).
 
 ### Theme system
-- Default theme: **Pikachu** (all yellow, dark base).
+- Default theme: **Electric** (sulfur yellow, dark base).
 - Extra themes: Signal (blue `#0000FF`, green `#00FF00`), Dark, Light, AMOLED, custom accent picker.
 - Settings stored in `localStorage` (with import/export/reset).
 
@@ -93,7 +93,7 @@ A real UV/Scramjet proxy is service-worker based and must run on a proper app or
 
 ## Proposed file structure
 ```text
-pikachuproxy/
+sulfuric/
   README.md
   RESEARCH.md
   package.json
@@ -129,7 +129,7 @@ pikachuproxy/
 
 ## Theme plan (updated)
 - Built-in themes (lots):
-  - Pikachu (yellow/black electric) [default]
+  - Electric (sulfur yellow/black) [default]
   - Signal (blue #0000FF + green #00FF00 neon, dark base)
   - Cherri-inspired set: Default Cherri, Coral, Dunes, Ember, Forest, Golden, Lavendar, Lime, Magenta, Midnight, Mint, Neon, Ocean, Royal Blue, Sea, Violet, Void
   - Interstellar (space/dark navy + cyan/purple glow)

@@ -1,4 +1,4 @@
-/* PikachuProxy SW: supports UV (stock) + Scramjet. No backend hosted by you; transport uses public Wisp. */
+/* Sulfuric Proxy SW: supports UV (stock) + Scramjet. No backend hosted by you; transport uses public Wisp. */
 importScripts('./uv/uv.bundle.js');
 importScripts('./uv/uv.config.js');
 importScripts('./uv/uv.sw.js');

@@ -1,21 +1,21 @@
-/* ========== PIKACHUPROXY - main styles ========== */
+/* ========== SULFURIC PROXY - main styles ========== */
 :root {
-  /* Default theme: Pikachu (all yellow). Keep in sync with THEMES[0] in app.js. */
-  --bg: #14120a;
-  --bg2: #1f1b0d;
-  --bg3: #2d2712;
-  --surface: #211d10;
-  --surface2: #302a14;
-  --surface-hover: #302a14;
+  /* Default theme: Electric (sulfur yellow). Keep in sync with THEMES[0] in main.js. */
+  --bg: #131106;
+  --bg2: #1d1c0b;
+  --bg3: #2a2a12;
+  --surface: #201f0e;
+  --surface2: #2e2d15;
+  --surface-hover: #2e2d15;
   --border: rgba(255,255,255,0.08);
   --border-strong: rgba(255,255,255,0.18);
-  --text: #fffbe6;
-  --muted: #c9bc84;
-  --accent: #f7d346;
-  --accent2: #ffcc33;
-  --accent-rgb: 247,211,70;
-  --accent2-rgb: 255,204,51;
-  --glow: #ffd84a;
+  --text: #fdffe9;
+  --muted: #c9c78e;
+  --accent: #e6e33a;
+  --accent2: #f2e14c;
+  --accent-rgb: 230,227,58;
+  --accent2-rgb: 242,225,76;
+  --glow: #eef06a;
   --danger: #ff5b7a;
   --shadow: 0 10px 40px rgba(0,0,0,0.35);
   --radius: 16px;

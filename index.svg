@@ -6,9 +6,9 @@
       <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PikachuProxy</title>
-  <meta name="description" content="PikachuProxy - a fast, modern web proxy and games hub. No ads." />
-  <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23f7d346' stroke='%23111' stroke-width='6'/%3E%3Ccircle cx='35' cy='42' r='6' fill='%23111'/%3E%3Ccircle cx='65' cy='42' r='6' fill='%23111'/%3E%3Ccircle cx='23' cy='58' r='8' fill='%23ff5a5a' opacity='.9'/%3E%3Ccircle cx='77' cy='58' r='8' fill='%23ff5a5a' opacity='.9'/%3E%3Cpath d='M38 66 Q50 76 62 66' fill='none' stroke='%23111' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='50,6 44,22 56,22' fill='%23111'/%3E%3C/svg%3E" />
+  <title>Sulfuric Proxy</title>
+  <meta name="description" content="Sulfuric Proxy - a fast, modern web proxy and games hub. No ads." />
+  <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23131106'/%3E%3Cpath d='M38 12 22 34h10l-6 18 20-24H34z' fill='%23e6e33a'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet" />
@@ -25,9 +25,9 @@
   <div id="app" class="app">
     
     <aside class="sidebar">
-      <div class="brand" onclick="showPage('home')" title="PikachuProxy">
+      <div class="brand" onclick="showPage('home')" title="Sulfuric Proxy">
         <div class="brand-logo">
-          <svg viewBox="0 0 100 100" role="img" aria-label="PikachuProxy logo" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 100 100" role="img" aria-label="Sulfuric Proxy logo" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="boltG" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" style="stop-color:var(--accent);stop-opacity:1" />
@@ -40,7 +40,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-name">Pikachu<span class="brand-accent">Proxy</span></span>
+          <span class="brand-name">Sulfuric<span class="brand-accent">Proxy</span></span>
           <span class="brand-sub">fast • private • no ads</span>
         </div>
       </div>
@@ -81,7 +81,7 @@
         <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
         <div class="topbar-left">
           <div class="page-title" id="pageTitle">Home</div>
-          <div class="page-sub" id="pageSub">Welcome to PikachuProxy</div>
+          <div class="page-sub" id="pageSub">Welcome to Sulfuric Proxy</div>
         </div>
         <div class="topbar-right">
           <div class="clock" id="clock">--:--</div>
@@ -94,7 +94,7 @@
       <section class="page active" id="page-home">
         <div class="hero">
           <div class="hero-copy">
-            <div class="hero-badge">⚡ PIKACHUPROXY • NO ADS • STATIC</div>
+            <div class="hero-badge">⚡ SULFURIC PROXY • NO ADS • STATIC</div>
             <h1 class="hero-title">
               <span class="hero-line">Browse. Play.</span>
               <span class="hero-line gradient-text">Stay Electric.</span>
@@ -123,11 +123,11 @@
             <div class="hero-card">
               <div class="hero-card-top">
                 <div class="dots"><span /><span /><span /></div>
-                <div class="hero-card-title">pikachuproxy://home</div>
+                <div class="hero-card-title">sulfuric://home</div>
               </div>
               <div class="hero-card-body">
                 <div class="mascot-wrap">
-                  <svg viewBox="0 0 220 220" class="mascot" aria-label="Pikachu style mascot" xmlns="http://www.w3.org/2000/svg">
+                  <svg viewBox="0 0 220 220" class="mascot" aria-label="Sulfur crystals" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                       <linearGradient id="mg" x1="0%" y1="0%" x2="100%" y2="100%">
                         <stop offset="0%" style="stop-color:var(--accent);stop-opacity:1" />
@@ -135,29 +135,26 @@
                       </linearGradient>
                       <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
                     </defs>
-                    <ellipse cx="110" cy="190" rx="70" ry="14" fill="var(--accent)" opacity="0.15" />
-                    <path d="M55 45 L25 5 L75 30 Z" fill="var(--accent)" />
-                    <path d="M55 45 L35 18 L70 35 Z" fill="#1a1a1a" />
-                    <path d="M165 45 L195 5 L145 30 Z" fill="var(--accent)" />
-                    <path d="M165 45 L185 18 L150 35 Z" fill="#1a1a1a" />
-                    <ellipse cx="110" cy="115" rx="72" ry="68" fill="var(--accent)" />
-                    <ellipse cx="110" cy="130" rx="52" ry="45" fill="var(--accent)" opacity="0.7" />
-                    <circle cx="85" cy="100" r="9" fill="#1a1a1a" />
-                    <circle cx="88" cy="97" r="3" fill="#fff" />
-                    <circle cx="135" cy="100" r="9" fill="#1a1a1a" />
-                    <circle cx="138" cy="97" r="3" fill="#fff" />
-                    <ellipse cx="62" cy="125" rx="12" ry="9" fill="#ff6b6b" opacity="0.8" />
-                    <ellipse cx="158" cy="125" rx="12" ry="9" fill="#ff6b6b" opacity="0.8" />
-                    <ellipse cx="110" cy="118" rx="5" ry="3.5" fill="#1a1a1a" />
-                    <path d="M100 132 Q110 142 120 132" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" />
-                    <path d="M165 145 L200 130 L178 155 L210 150 L170 175" fill="none" stroke="url(#mg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
-                    <path d="M20 70 L5 85 L25 85 L10 105" fill="none" stroke="url(#mg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+                    <ellipse cx="110" cy="192" rx="72" ry="14" fill="var(--accent)" opacity="0.15" />
+                    <polygon points="52,182 78,105 96,182" fill="var(--accent2)" opacity="0.9" />
+                    <polygon points="168,182 142,115 124,182" fill="var(--accent)" opacity="0.85" />
+                    <polygon points="110,22 138,72 130,184 90,184 82,72" fill="url(#mg)" />
+                    <polygon points="110,22 138,72 110,95" fill="#ffffff" opacity="0.28" />
+                    <polygon points="110,22 82,72 110,95" fill="#1a1a05" opacity="0.18" />
+                    <path d="M110 95 L112 184" stroke="#6b6516" stroke-width="2" opacity="0.55" />
+                    <path d="M82 72 L110 95 L138 72" fill="none" stroke="#6b6516" stroke-width="2" opacity="0.5" />
+                    <circle cx="68" cy="190" r="7" fill="var(--accent)" />
+                    <circle cx="88" cy="195" r="5" fill="var(--accent2)" />
+                    <circle cx="132" cy="195" r="6" fill="var(--accent)" />
+                    <circle cx="152" cy="189" r="5" fill="var(--accent2)" />
+                    <path d="M30 60 L16 82 L30 82 L22 102" fill="none" stroke="url(#mg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+                    <path d="M190 55 L176 77 L190 77 L182 97" fill="none" stroke="url(#mg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
                   </svg>
                 </div>
                 <div class="hero-card-info">
                   <div class="mini-row"><span class="mini-label">Engine</span><span class="mini-val" id="homeEngine">Scramjet</span></div>
                   <div class="mini-row"><span class="mini-label">Wisp</span><span class="mini-val mini-val-trunc" id="homeWisp">not set</span></div>
-                  <div class="mini-row"><span class="mini-label">Theme</span><span class="mini-val" id="homeTheme">Pikachu</span></div>
+                  <div class="mini-row"><span class="mini-label">Theme</span><span class="mini-val" id="homeTheme">Electric</span></div>
                 </div>
               </div>
             </div>
@@ -300,13 +297,13 @@
             
             <div class="settings-tab active" id="settings-appearance">
               <h2 class="settings-title">Appearance</h2>
-              <p class="settings-desc">Make PikachuProxy yours. Pick a theme or build a custom one.</p>
+              <p class="settings-desc">Make Sulfuric Proxy yours. Pick a theme or build a custom one.</p>
 
               <div class="setting-card">
                 <div class="setting-card-head">
                   <div>
                     <div class="setting-label">Themes</div>
-                    <div class="setting-hint">Includes Pikachu, Cherri-inspired, Interstellar, Lucide, and more.</div>
+                    <div class="setting-hint">Includes Electric, Cherri-inspired, Interstellar, Lucide, and more.</div>
                   </div>
                 </div>
                 <div class="theme-grid" id="themeGrid" />
@@ -444,7 +441,7 @@
                   <button class="cloak-btn" onclick="applyCloak('Canvas','https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico')"><img src="https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico" alt="" />Canvas</button>
                   <button class="cloak-btn" onclick="applyCloak('Khan Academy','https://cdn.kastatic.org/images/favicon.ico')"><img src="https://cdn.kastatic.org/images/favicon.ico" alt="" />Khan</button>
                   <button class="cloak-btn" onclick="applyCloak('Wikipedia','https://en.wikipedia.org/static/favicon/wikipedia.ico')"><img src="https://en.wikipedia.org/static/favicon/wikipedia.ico" alt="" />Wikipedia</button>
-                  <button class="cloak-btn" onclick="resetCloak()"><span style="font-size:18px">⚡</span>PikachuProxy</button>
+                  <button class="cloak-btn" onclick="resetCloak()"><span style="font-size:18px">⚡</span>Sulfuric Proxy</button>
                 </div>
                 <div class="wisp-input-row" style="margin-top:12px;">
                   <input id="cloakTitleInput" class="text-input" type="text" placeholder="Custom tab title" />
@@ -536,11 +533,11 @@
 
             
             <div class="settings-tab" id="settings-about">
-              <h2 class="settings-title">About PikachuProxy</h2>
+              <h2 class="settings-title">About Sulfuric Proxy</h2>
               <p class="settings-desc">Static proxy + games hub. No ads. No backend you host.</p>
               <div class="setting-card about-card">
                 <div class="about-logo">⚡</div>
-                <h3>PikachuProxy</h3>
+                <h3>Sulfuric Proxy</h3>
                 <p>A modern, static web proxy and games site built for speed and style.</p>
                 <div class="about-grid">
                   <div class="about-item"><span class="about-k">Engines</span><span class="about-v">Ultraviolet + Scramjet</span></div>

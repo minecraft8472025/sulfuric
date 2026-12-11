@@ -1,13 +1,13 @@
-# PikachuProxy ⚡
+# Sulfuric Proxy ⚡
 
-A modern, static (no backend you host) **web proxy + games** site with Pikachu themes, tons of features, and no ads.
+A modern, static (no backend you host) **web proxy + games** site with a sulfur-yellow default theme, tons of features, and no ads.
 
 ## Features
 - **Tabbed proxy browser** with **Ultraviolet + Scramjet** engine toggle
 - **Public Wisp server presets + custom Wisp URL** (no backend you host)
 - **Large games library** (175+ bundled + best-effort remote catalog merge) with search, categories, favorites
 - **Apps** quick-launch shortcuts
-- **Lots of themes**: Pikachu (yellow, default), Signal, Cherri-inspired themes, Interstellar, Lucide, Dark, Light, AMOLED
+- **Lots of themes**: Electric (sulfur yellow, default), Signal, Cherri-inspired themes, Interstellar, Lucide, Dark, Light, AMOLED
 - **Custom theme builder** (pick your own colors)
 - **Cloaking tools**: about:blank opener, tab title/favicon cloak presets, auto-cloak, confirm-leave, panic key + redirect
 - **Particle background**, cursor glow, smooth modern UI
@@ -20,12 +20,12 @@ This is a static frontend. The web proxy engines (UV/Scramjet) use a **public/ex
 
 ## Access (jsDelivr)
 - Loader (open this — full-screen launcher):  
-  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/loader.svg`
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/sulfuric@main/loader.svg`
 - Loader (HTML version):  
-  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/loader.html`
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/sulfuric@main/loader.html`
 - Site itself:  
-  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/index.svg`  
-  `https://cdn.jsdelivr.net/gh/minecraft8472025/pikachuproxy@main/index.html`
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/sulfuric@main/index.svg`  
+  `https://cdn.jsdelivr.net/gh/minecraft8472025/sulfuric@main/index.html`
 
 ## Recommended deploy (best proxy reliability)
 Deploy as a static site on **GitHub Pages** (or Cloudflare Pages/Netlify). No backend needed.

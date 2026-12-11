@@ -1,10 +1,10 @@
-export const APP_NAME = 'PikachuProxy';
+export const APP_NAME = 'Sulfuric Proxy';
 export const STORAGE_KEY = 'pikachuproxy_settings_v1';
 export const FAVORITES_KEY = 'pikachuproxy_favorites_v1';
 export const RECENTS_KEY = 'pikachuproxy_recents_v1';
 
 export const DEFAULT_SETTINGS = {
-  theme: 'pikachu',
+  theme: 'electric',
   customTheme: {
     bg: '#0a0a12',
     bg2: '#121225',
@@ -25,7 +25,7 @@ export const DEFAULT_SETTINGS = {
     'wss://anura.pro/wisp/',
     'wss://wisp.terbiumon.top/wisp/'
   ],
-  cloakTitle: 'PikachuProxy',
+  cloakTitle: 'Sulfuric Proxy',
   cloakIcon: '',
   autoCloak: false,
   confirmLeave: false,

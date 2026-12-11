@@ -1,16 +1,16 @@
-/* PikachuProxy - main app (static, no backend) */
+/* Sulfuric Proxy - main app (static, no backend) */
 (() => {
   'use strict';
 
   // ---------- Config / State ----------
-  const APP_NAME = 'PikachuProxy';
+  const APP_NAME = 'Sulfuric Proxy';
   const SETTINGS_KEY = 'pikachuproxy_settings_v1';
   const FAV_KEY = 'pikachuproxy_favorites_v1';
   const RECENT_KEY = 'pikachuproxy_recents_v1';
   const GAME_FAV_KEY = 'pikachuproxy_gamefav_v1';
 
   const DEFAULTS = {
-    theme: 'pikachu',
+    theme: 'electric',
     customTheme: { bg:'#0a0a12', bg2:'#121225', bg3:'#181833', surface:'#171733', surface2:'#1d1d3a', text:'#eef2ff', muted:'#9bb0d0', accent:'#00ff00', accent2:'#0000ff', glow:'#00ff66' },
     engine: 'ultraviolet', // ultraviolet | scramjet (uv more reliable default)
     searchEngine: 'https://duckduckgo.com/?q=',
@@ -78,7 +78,7 @@
 
   // Theme definitions
   const THEMES = [
-    { id:'pikachu', name:'Pikachu', desc:'Classic yellow electric (default)', colors:{ bg:'#14120a',bg2:'#1f1b0d',bg3:'#2d2712',surface:'#211d10',surface2:'#302a14',text:'#fffbe6',muted:'#c9bc84',accent:'#f7d346',accent2:'#ffcc33',glow:'#ffd84a',accentRgb:'247,211,70',accent2Rgb:'255,204,51' } },
+    { id:'electric', name:'Electric', desc:'Sulfur yellow electric (default)', colors:{ bg:'#131106',bg2:'#1d1c0b',bg3:'#2a2a12',surface:'#201f0e',surface2:'#2e2d15',text:'#fdffe9',muted:'#c9c78e',accent:'#e6e33a',accent2:'#f2e14c',glow:'#eef06a',accentRgb:'230,227,58',accent2Rgb:'242,225,76' } },
     { id:'signal', name:'Signal', desc:'Blue and green accent', colors:{ bg:'#070712',bg2:'#0e0e22',bg3:'#16163a',surface:'#12122a',surface2:'#1a1a3d',text:'#eef6ff',muted:'#97a8d2',accent:'#00ff00',accent2:'#0000ff',glow:'#00ff66',accentRgb:'0,255,0',accent2Rgb:'0,0,255' } },
     { id:'cherri', name:'Cherri (Default)', desc:'Pink cherry vibe', colors:{ bg:'#220f17',bg2:'#3f1e2b',bg3:'#57293c',surface:'#341925',surface2:'#4a2435',text:'#f5e8ec',muted:'#c9a9b6',accent:'#e2588d',accent2:'#c44ac4',glow:'#ff7ab3',accentRgb:'226,88,141',accent2Rgb:'196,74,196' } },
     { id:'void', name:'Void', desc:'Monochrome dark', colors:{ bg:'#0c0c0c',bg2:'#131313',bg3:'#272727',surface:'#161616',surface2:'#232323',text:'#f0f0f0',muted:'#b0b0b0',accent:'#ffffff',accent2:'#adadad',glow:'#ffffff',accentRgb:'255,255,255',accent2Rgb:'173,173,173' } },
@@ -132,7 +132,7 @@
     const merged = { ...DEFAULTS, ...s, customTheme: { ...DEFAULTS.customTheme, ...(s.customTheme || {}) } };
     // Migrate the old default theme id to the new yellow default.
     // (Old id kept here only for migration; it is not shown in the UI.)
-    if (merged.theme === 'pikachufan847') merged.theme = 'pikachu';
+    if (merged.theme === 'pikachufan847' || merged.theme === 'pikachu') merged.theme = 'electric';
     if (!THEMES.some(t => t.id === merged.theme)) merged.theme = DEFAULTS.theme;
     return merged;
   }
@@ -182,7 +182,7 @@
     const h = (hex||'').replace('#','').trim();
     const full = h.length===3 ? h.split('').map(x=>x+x).join('') : h;
     const n = parseInt(full,16);
-    if (Number.isNaN(n) || (full.length!==6)) return '247,211,70';
+    if (Number.isNaN(n) || (full.length!==6)) return '230,227,58';
     return `${(n>>16)&255},${(n>>8)&255},${n&255}`;
   }
   function applyTheme(id) {
@@ -270,7 +270,7 @@
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${name}`));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === name));
     const titles = {
-      home: ['Home', 'Welcome to PikachuProxy'],
+      home: ['Home', 'Welcome to Sulfuric Proxy'],
       proxy: ['Proxy', 'Browse the web with UV or Scramjet'],
       games: ['Games', 'Play a huge library of games'],
       apps: ['Apps', 'Quick-launch popular apps'],
@@ -440,10 +440,10 @@
 
   function applyCloakToDocument(title, icon, notify) {
     if (title) document.title = title;
-    else document.title = 'PikachuProxy';
+    else document.title = 'Sulfuric Proxy';
     const link = $('favicon');
     if (icon) link.href = icon;
-    else link.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23f7d346' stroke='%23111' stroke-width='6'/%3E%3Ccircle cx='35' cy='42' r='6' fill='%23111'/%3E%3Ccircle cx='65' cy='42' r='6' fill='%23111'/%3E%3Ccircle cx='23' cy='58' r='8' fill='%23ff5a5a' opacity='.9'/%3E%3Ccircle cx='77' cy='58' r='8' fill='%23ff5a5a' opacity='.9'/%3E%3Cpath d='M38 66 Q50 76 62 66' fill='none' stroke='%23111' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='50,6 44,22 56,22' fill='%23111'/%3E%3C/svg%3E";
+    else link.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23131106'/%3E%3Cpath d='M38 12 22 34h10l-6 18 20-24H34z' fill='%23e6e33a'/%3E%3C/svg%3E";
     if ($('cloakTitleInput')) $('cloakTitleInput').value = settings.cloakTitle || '';
     if ($('cloakIconInput')) $('cloakIconInput').value = settings.cloakIcon || '';
     if (notify) showToast('Tab cloak applied', 'success');
@@ -1088,7 +1088,7 @@
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = mkEl('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'pikachuproxy-settings.json';
+    a.download = 'sulfuric-settings.json';
     a.click();
     URL.revokeObjectURL(a.href);
     showToast('Settings exported', 'success');
@@ -1158,7 +1158,7 @@
     function init(){ resize(); particles = Array.from({length:N()}, mk); }
     function color() {
       const cs = getComputedStyle(document.documentElement);
-      return cs.getPropertyValue('--glow').trim() || '#ffd84a';
+      return cs.getPropertyValue('--glow').trim() || '#eef06a';
     }
     function draw(){
       if (!settings.particles) { stopParticles(); return; }
