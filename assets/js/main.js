@@ -653,11 +653,12 @@
       setStatus('Initializing proxy...', 'warn');
       // Register SW
       if ('serviceWorker' in navigator) {
-        // Cache-busting query: forces browsers/CDNs holding an older broken
-        // worker to fetch this script fresh (SW update checks are otherwise
-        // throttled by long HTTP cache lifetimes). Bump when sw.js changes
-        // in a way existing clients must pick up immediately.
-        const swUrl = BASE + 'sw.js?v=2';
+        // Register from a versioned filename (sw-v2.js is a copy of sw.js):
+        // a fresh path is never in browser/CDN caches, so clients stuck on
+        // an older broken worker fetch the fixed script immediately instead
+        // of waiting out SW update throttles / long HTTP cache lifetimes.
+        // Bump to sw-v3.js (copying sw.js) when sw.js changes materially.
+        const swUrl = BASE + 'sw-v2.js';
         await navigator.serviceWorker.register(swUrl, { scope: BASE });
         await navigator.serviceWorker.ready;
       } else {
