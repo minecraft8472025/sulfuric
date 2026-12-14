@@ -14,7 +14,8 @@
     customTheme: { bg:'#0a0a12', bg2:'#121225', bg3:'#181833', surface:'#171733', surface2:'#1d1d3a', text:'#eef2ff', muted:'#9bb0d0', accent:'#00ff00', accent2:'#0000ff', glow:'#00ff66' },
     engine: 'ultraviolet', // ultraviolet | scramjet (uv more reliable default)
     searchEngine: 'https://duckduckgo.com/?q=',
-    wispUrl: 'wss://wisp.mercurywork.shop/',
+    wispUrl: 'wss://anura.pro/wisp/',
+    wispMigratedV2: true,
     autoCloak: false,
     confirmLeave: false,
     panicKey: '`',
@@ -138,6 +139,15 @@
     // Migrate the old default theme id to the new yellow default.
     // (Old id kept here only for migration; it is not shown in the UI.)
     if (merged.theme === 'pikachufan847' || merged.theme === 'pikachu') merged.theme = 'electric';
+    // Wisp migration: the old defaults (RHW unreachable, Mercury rejects
+    // WebSocket handshakes from the cdn.jsdelivr.net origin) break proxied
+    // loads when the site runs on jsDelivr. Anura accepts that origin.
+    if (!merged.wispMigratedV2) {
+      if (merged.wispUrl === 'wss://wisp.rhw.one/' || merged.wispUrl === 'wss://wisp.mercurywork.shop/') {
+        merged.wispUrl = 'wss://anura.pro/wisp/';
+      }
+      merged.wispMigratedV2 = true;
+    }
     if (!THEMES.some(t => t.id === merged.theme)) merged.theme = DEFAULTS.theme;
     return merged;
   }
