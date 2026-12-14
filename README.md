@@ -1,23 +1,23 @@
 # Sulfuric Proxy ⚡
 
-A modern, static (no backend you host) **web proxy + games** site with a sulfur-yellow default theme, tons of features, and no ads.
+A static **web proxy + games** site. You don't host a backend; proxy traffic uses a public Wisp server. The default theme is sulfur yellow. No ads.
 
 ## Features
 - **Tabbed proxy browser** with **Ultraviolet + Scramjet** engine toggle
 - **Public Wisp server presets + custom Wisp URL** (no backend you host)
-- **Large games library** (175+ bundled + best-effort remote catalog merge) with search, categories, favorites
-- **Apps** quick-launch shortcuts
-- **Lots of themes**: Electric (sulfur yellow, default), Signal, Cherri, Interstellar, Lucide, Dark, Light, AMOLED
+- **Games library** (175+ included, plus more loaded from public lists when available) with search, categories, favorites
+- **Apps** shortcuts opened through the proxy
+- **Themes**: Electric (sulfur yellow, default), Signal, Cherri, Interstellar, Lucide, Dark, Light, AMOLED
 - **Custom theme builder** (pick your own colors)
 - **Cloaking tools**: about:blank opener, tab title/favicon cloak presets, auto-cloak, confirm-leave, panic key + redirect
 - **Tab-off cover**: while the tab is inactive, the whole tab hides behind a fake Google Drive page (configurable cover), optionally returning to Home when you come back; startup can open Home only, and the Home button’s action is configurable
-- **Particle background**, cursor glow, smooth modern UI
+- **Customizable particle background** and cursor glow
 - **No ads**
 
 ## How it works (no backend you host)
 This is a static frontend. The web proxy engines (UV/Scramjet) use a **public/external Wisp server** (configurable in Settings). That means you do not host a backend, but proxy reliability depends on the Wisp server you choose.
 
-> Note: Service-worker based proxies work best on a normal static origin (like GitHub Pages). jsDelivr is static-only; the build is made jsDelivr-friendly, but proxy/SW support may vary by browser/origin rules.
+> Note: Service-worker proxies are more reliable on a normal static origin (like GitHub Pages). jsDelivr is static-only; this build is set up to work from jsDelivr where possible, but proxy/SW support may vary by browser/origin rules.
 
 ## Access (jsDelivr)
 - Loader (open this — full-screen launcher):  
@@ -28,7 +28,7 @@ This is a static frontend. The web proxy engines (UV/Scramjet) use a **public/ex
   `https://cdn.jsdelivr.net/gh/minecraft8472025/sulfuric@main/index.svg`  
   `https://cdn.jsdelivr.net/gh/minecraft8472025/sulfuric@main/index.html`
 
-## Recommended deploy (best proxy reliability)
+## Deploying (more reliable proxying)
 Deploy as a static site on **GitHub Pages** (or Cloudflare Pages/Netlify). No backend needed.
 
 ## Settings tips

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sulfuric Proxy</title>
-  <meta name="description" content="Sulfuric Proxy - a fast, modern web proxy and games hub. No ads.">
+  <meta name="description" content="Sulfuric Proxy - a web proxy and games site. No ads.">
   <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23131106'/%3E%3Cpath d='M38 12 22 34h10l-6 18 20-24H34z' fill='%23e6e33a'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +38,7 @@
         </div>
         <div class="brand-text">
           <span class="brand-name">Sulfuric<span class="brand-accent">Proxy</span></span>
-          <span class="brand-sub">fast • private • no ads</span>
+          <span class="brand-sub">web proxy • games • no ads</span>
         </div>
       </div>
 
@@ -98,12 +98,12 @@
       <section class="page active" id="page-home">
         <div class="hero">
           <div class="hero-copy">
-            <div class="hero-badge">⚡ SULFURIC PROXY • NO ADS • STATIC</div>
+            <div class="hero-badge">SULFURIC PROXY • NO ADS</div>
             <h1 class="hero-title">
-              <span class="hero-line">Browse. Play.</span>
-              <span class="hero-line gradient-text">Stay Sulfuric.</span>
+              <span class="hero-line">Web proxy</span>
+              <span class="hero-line gradient-text">and games.</span>
             </h1>
-            <p class="hero-desc">A modern proxy + games hub with Ultraviolet & Scramjet, a huge game library, and every feature you actually want. Runs as a static site.</p>
+            <p class="hero-desc">A web proxy (Ultraviolet or Scramjet) and a games page. It runs as a static site; proxy traffic goes through a public Wisp server you pick in Settings.</p>
             <div class="hero-search">
               <div class="search-shell hero-search-shell">
                 <span class="search-icon">🔎</span>
@@ -169,7 +169,7 @@
         <div class="section-block">
           <div class="section-head">
             <h2 class="section-title">Quick Links</h2>
-            <p class="section-desc">Jump straight to popular sites through the proxy</p>
+            <p class="section-desc">Popular sites, opened through the proxy.</p>
           </div>
           <div class="quick-links" id="quickLinks"></div>
         </div>
@@ -243,7 +243,7 @@
         <div class="section-block" style="padding-top:0">
           <div class="section-head">
             <h2 class="section-title">Apps</h2>
-            <p class="section-desc">Quick-launch popular apps through the proxy</p>
+            <p class="section-desc">Popular apps, opened through the proxy.</p>
           </div>
           <div class="apps-grid" id="appsGrid"></div>
         </div>
@@ -290,7 +290,7 @@
         <div class="section-block">
           <div class="section-head">
             <h2 class="section-title">Quick Links</h2>
-            <p class="section-desc">Jump straight to popular sites through the proxy</p>
+            <p class="section-desc">Popular sites, opened through the proxy.</p>
           </div>
           <div class="quick-links" id="newtabQuickLinks"></div>
         </div>
@@ -323,7 +323,7 @@
             <!-- Appearance -->
             <div class="settings-tab active" id="settings-appearance">
               <h2 class="settings-title">Appearance</h2>
-              <p class="settings-desc">Make Sulfuric Proxy yours. Pick a theme or build a custom one.</p>
+              <p class="settings-desc">Pick a theme, or make custom colors.</p>
 
               <div class="setting-card">
                 <div class="setting-card-head">
@@ -357,7 +357,7 @@
                 <div class="setting-row">
                   <div>
                     <div class="setting-label">Particle background</div>
-                    <div class="setting-hint">Animated electric particles (turn off for performance).</div>
+                    <div class="setting-hint">Dots moving in the page background. Turn off if it slows the page down.</div>
                   </div>
                   <label class="switch"><input type="checkbox" id="setParticles" onchange="updateSetting('particles', this.checked)"><span class="slider"></span></label>
                 </div>
@@ -449,17 +449,17 @@
                 <div class="setting-card-head">
                   <div>
                     <div class="setting-label">Proxy Engine</div>
-                    <div class="setting-hint">Scramjet is newer/faster on many sites; Ultraviolet is widely compatible.</div>
+                    <div class="setting-hint">Scramjet is the newer engine. Ultraviolet is older and works on more sites.</div>
                   </div>
                 </div>
                 <div class="engine-picker">
                   <button class="engine-btn" id="engine-scramjet" onclick="setEngine('scramjet')">
                     <span class="engine-name">Scramjet</span>
-                    <span class="engine-desc">Fast, modern (recommended)</span>
+                    <span class="engine-desc">Newer engine</span>
                   </button>
                   <button class="engine-btn" id="engine-ultraviolet" onclick="setEngine('ultraviolet')">
                     <span class="engine-name">Ultraviolet</span>
-                    <span class="engine-desc">Stable, widely compatible</span>
+                    <span class="engine-desc">Older engine, broad site support</span>
                   </button>
                 </div>
               </div>
@@ -526,7 +526,7 @@
             <!-- Cloaking -->
             <div class="settings-tab" id="settings-cloaking">
               <h2 class="settings-title">Cloaking</h2>
-              <p class="settings-desc">Disguise or hide your tab. Useful for privacy.</p>
+              <p class="settings-desc">Change what this tab looks like, or hide its contents.</p>
 
               <div class="setting-card">
                 <div class="setting-card-head">
@@ -581,7 +581,7 @@
                 <div class="setting-row">
                   <div>
                     <div class="setting-label">Panic key</div>
-                    <div class="setting-hint">Press this key to instantly redirect to a safe site.</div>
+                    <div class="setting-hint">Pressing this key opens the panic URL below right away.</div>
                   </div>
                   <input id="panicKeyInput" class="text-input small-input" type="text" maxlength="20" placeholder="`" onchange="updateSetting('panicKey', this.value)">
                 </div>
@@ -688,7 +688,7 @@
               <div class="setting-card about-card">
                 <div class="about-logo">⚡</div>
                 <h3>Sulfuric Proxy</h3>
-                <p>A modern, static web proxy and games site built for speed and style.</p>
+                <p>A static web proxy and games site. There is no Sulfuric server; proxy traffic goes through a public Wisp server.</p>
                 <div class="about-grid">
                   <div class="about-item"><span class="about-k">Engines</span><span class="about-v">Ultraviolet + Scramjet</span></div>
                   <div class="about-item"><span class="about-k">Transport</span><span class="about-v">BareMux + Wisp (public)</span></div>
