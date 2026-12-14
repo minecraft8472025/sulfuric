@@ -7,9 +7,10 @@ A modern, static (no backend you host) **web proxy + games** site with a sulfur-
 - **Public Wisp server presets + custom Wisp URL** (no backend you host)
 - **Large games library** (175+ bundled + best-effort remote catalog merge) with search, categories, favorites
 - **Apps** quick-launch shortcuts
-- **Lots of themes**: Electric (sulfur yellow, default), Signal, Cherri-inspired themes, Interstellar, Lucide, Dark, Light, AMOLED
+- **Lots of themes**: Electric (sulfur yellow, default), Signal, Cherri, Interstellar, Lucide, Dark, Light, AMOLED
 - **Custom theme builder** (pick your own colors)
 - **Cloaking tools**: about:blank opener, tab title/favicon cloak presets, auto-cloak, confirm-leave, panic key + redirect
+- **Tab-off cover**: while the tab is inactive, the whole tab hides behind a fake Google Drive page (configurable cover), optionally returning to Home when you come back; startup can open Home only, and the Home button’s action is configurable
 - **Particle background**, cursor glow, smooth modern UI
 - **No ads**
 

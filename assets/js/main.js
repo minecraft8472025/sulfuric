@@ -18,6 +18,12 @@
     wispMigratedV2: true,
     autoCloak: false,
     confirmLeave: false,
+    hideOnTabSwitch: true,
+    hiddenCloak: 'drive',
+    returnHomeOnVisible: true,
+    startupHomeOnly: true,
+    homeButtonAction: 'home',
+    homeButtonUrl: 'https://duckduckgo.com/',
     panicKey: '`',
     panicUrl: 'https://classroom.google.com',
     particles: true,
@@ -120,7 +126,7 @@
   let activeTabId = null;
   // Built-in page tabs (browser-style): which sulfuric:// pages are open + active
   const PAGE_ORDER = ['home', 'games', 'apps', 'settings'];
-  let openPageTabs = [...PAGE_ORDER];
+  let openPageTabs = settings.startupHomeOnly ? ['home'] : [...PAGE_ORDER];
   let activePageTab = 'home';
   let tabSeq = 1;
   let bareMuxConn = null;
@@ -496,6 +502,15 @@
     $('setCompact').checked = !!settings.compact;
     $('setAutoCloak').checked = !!settings.autoCloak;
     $('setConfirmLeave').checked = !!settings.confirmLeave;
+    if ($('setHideOnSwitch')) $('setHideOnSwitch').checked = !!settings.hideOnTabSwitch;
+    if ($('setReturnHome')) $('setReturnHome').checked = !!settings.returnHomeOnVisible;
+    if ($('hiddenCloakSelect')) $('hiddenCloakSelect').value = settings.hiddenCloak || 'drive';
+    if ($('startupTabsSelect')) $('startupTabsSelect').value = settings.startupHomeOnly ? 'homeonly' : 'all';
+    if ($('homeButtonSelect')) $('homeButtonSelect').value = settings.homeButtonAction || 'home';
+    if ($('homeButtonUrlInput')) {
+      $('homeButtonUrlInput').value = settings.homeButtonUrl || 'https://duckduckgo.com/';
+      $('homeButtonUrlInput').disabled = settings.homeButtonAction !== 'custom';
+    }
     $('wispInput').value = settings.wispUrl || '';
     $('panicKeyInput').value = settings.panicKey || '`';
     $('panicUrlInput').value = settings.panicUrl || '';
@@ -594,6 +609,47 @@
     });
   }
   // ---------- Cloaking / Panic / About:blank ----------
+  // Cover page shown while the browser tab is inactive (visibility cloak).
+  const HIDDEN_CLOAKS = {
+    drive: { name: 'Google Drive', title: 'Google Drive', icon: 'https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png', color: '#1a73e8' },
+    classroom: { name: 'Google Classroom', title: 'Google Classroom', icon: 'https://ssl.gstatic.com/classroom/favicon.png', color: '#1a73e8' },
+    gmail: { name: 'Gmail', title: 'Gmail', icon: 'https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico', color: '#d93025' },
+    docs: { name: 'Google Docs', title: 'Google Docs', icon: 'https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico', color: '#4285f4' },
+    wikipedia: { name: 'Wikipedia', title: 'Wikipedia', icon: 'https://en.wikipedia.org/static/favicon/wikipedia.ico', color: '#202122' },
+    blank: { name: 'Google', title: 'Google', icon: 'https://www.google.com/favicon.ico', color: '#4285f4' }
+  };
+
+  function applyTabHiddenCloak() {
+    const ov = $('tabCloakOverlay');
+    if (!ov) return;
+    const preset = HIDDEN_CLOAKS[settings.hiddenCloak] || HIDDEN_CLOAKS.drive;
+    const isDrive = (settings.hiddenCloak || 'drive') === 'drive';
+    const driveApp = $('driveApp');
+    const generic = $('genericCloak');
+    if (driveApp) driveApp.hidden = !isDrive;
+    if (generic) {
+      generic.hidden = isDrive;
+      if (!isDrive) {
+        ov.style.setProperty('--cloak-accent', preset.color);
+        const n = $('genericCloakName'); if (n) n.textContent = preset.name;
+        const t = $('genericCloakTitle'); if (t) t.textContent = preset.name;
+      }
+    }
+    ov.hidden = false;
+    document.title = preset.title;
+    const link = $('favicon');
+    if (link) link.href = preset.icon;
+  }
+  window.applyTabHiddenCloak = applyTabHiddenCloak;
+
+  function removeTabHiddenCloak() {
+    const ov = $('tabCloakOverlay');
+    if (ov) ov.hidden = true;
+    applyCloakToDocument(settings.cloakTitle, settings.cloakIcon, false);
+    if (settings.returnHomeOnVisible) showPage('home');
+  }
+  window.removeTabHiddenCloak = removeTabHiddenCloak;
+
   function applyCloak(title, icon) {
     settings.cloakTitle = title;
     settings.cloakIcon = icon;
@@ -954,16 +1010,33 @@
     try { frame?.contentWindow?.location.reload(); } catch { if (frame?.src) frame.src = frame.src; }
   }
   function proxyHome() {
-    // On a browser tab, Home goes back to that tab's New Tab page.
-    // On a built-in page, Home goes to sulfuric://home.
-    if (activePageTab !== 'browser') { showPage('home'); return; }
-    const tab = getTab(activeTabId);
-    if (tab) { tab.url = ''; tab.title = 'New Tab'; }
-    const frame = getFrame(activeTabId);
-    if (frame) { frame.removeAttribute('src'); frame.classList.remove('active'); }
-    updateTabUI(activeTabId);
-    switchProxyTab(activeTabId);
-    updateProxyStatus();
+    // Configurable in Settings > Proxy > Home button.
+    const action = settings.homeButtonAction || 'home';
+    if (action === 'custom') {
+      const url = normalizeUrl(settings.homeButtonUrl || 'https://duckduckgo.com/');
+      if (/^sulfuric:\/\//i.test(url)) {
+        const inp = $('proxyAddress');
+        if (inp) inp.value = url;
+        omniboxGo();
+      } else {
+        openLinkInBrowser(url);
+      }
+      return;
+    }
+    if (action === 'newtab') {
+      // On a browser tab, Home goes back to that tab's New Tab page.
+      // On a built-in page, Home opens a browser New Tab.
+      if (activePageTab !== 'browser') { openBrowserTab(); return; }
+      const tab = getTab(activeTabId);
+      if (tab) { tab.url = ''; tab.title = 'New Tab'; }
+      const frame = getFrame(activeTabId);
+      if (frame) { frame.removeAttribute('src'); frame.classList.remove('active'); }
+      updateTabUI(activeTabId);
+      switchProxyTab(activeTabId);
+      updateProxyStatus();
+      return;
+    }
+    showPage('home');
   }
   function proxyFullscreen() {
     const frame = getFrame(activeTabId);
@@ -1517,6 +1590,13 @@
     $('gameSearch').addEventListener('input', ()=> applyGameFilters());
     $('gameSort').addEventListener('change', ()=> applyGameFilters());
     document.addEventListener('keydown', handlePanicKey);
+    // Tab-off cover: hide everything behind the chosen cover page while
+    // this tab is not being viewed; optionally land back on Home.
+    document.addEventListener('visibilitychange', () => {
+      if (!settings.hideOnTabSwitch) return;
+      if (document.hidden) applyTabHiddenCloak();
+      else removeTabHiddenCloak();
+    });
     document.addEventListener('keydown', (e)=>{
       if (e.altKey && e.key.toLowerCase()==='h') { e.preventDefault(); showPage('home'); }
       if (e.altKey && e.key.toLowerCase()==='g') { e.preventDefault(); showPage('games'); }

@@ -118,6 +118,7 @@
               <button class="btn-primary" onclick="openBrowserTab()">Open Browser</button>
               <button class="btn-secondary" onclick="showPage('games')">Play Games</button>
               <button class="btn-secondary" onclick="openAboutBlank()">Open Cloaked</button>
+              <button class="btn-secondary" onclick="showPage('settings')">Settings</button>
             </div>
             <div class="hero-stats">
               <div class="stat"><div class="stat-num" id="statGames">Lots</div><div class="stat-label">Games</div></div>
@@ -502,6 +503,27 @@
                   </select>
                 </div>
               </div>
+
+              <div class="setting-card">
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Home button</div>
+                    <div class="setting-hint">What the Home button in the toolbar does.</div>
+                  </div>
+                  <select id="homeButtonSelect" class="select-input" onchange="updateSetting('homeButtonAction', this.value)">
+                    <option value="home">Home page (sulfuric://home)</option>
+                    <option value="newtab">New Tab page</option>
+                    <option value="custom">Custom URL</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Home button URL</div>
+                    <div class="setting-hint">Opened by the Home button when set to Custom URL.</div>
+                  </div>
+                  <input id="homeButtonUrlInput" class="text-input" type="text" placeholder="https://duckduckgo.com/" spellcheck="false" onchange="updateSetting('homeButtonUrl', this.value)" />
+                </div>
+              </div>
             </div>
 
             
@@ -574,6 +596,53 @@
                   <input id="panicUrlInput" class="text-input" type="text" placeholder="https://classroom.google.com" onchange="updateSetting('panicUrl', this.value)" />
                 </div>
               </div>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <div class="setting-label">When this tab is inactive</div>
+                    <div class="setting-hint">Hide everything behind a cover page while the tab is not being viewed.</div>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Hide contents when tab is off</div>
+                    <div class="setting-hint">Covers the whole tab (and swaps title/icon) when you switch away or minimize.</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="setHideOnSwitch" onchange="updateSetting('hideOnTabSwitch', this.checked)" /><span class="slider" /></label>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Cover page</div>
+                    <div class="setting-hint">Shown instead of Sulfuric while the tab is off.</div>
+                  </div>
+                  <select id="hiddenCloakSelect" class="select-input" onchange="updateSetting('hiddenCloak', this.value)">
+                    <option value="drive">Google Drive</option>
+                    <option value="classroom">Google Classroom</option>
+                    <option value="gmail">Gmail</option>
+                    <option value="docs">Google Docs</option>
+                    <option value="wikipedia">Wikipedia</option>
+                    <option value="blank">Google (plain)</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Return to Home</div>
+                    <div class="setting-hint">When you come back to the tab, open Home instead of where you left off.</div>
+                  </div>
+                  <label class="switch"><input type="checkbox" id="setReturnHome" onchange="updateSetting('returnHomeOnVisible', this.checked)" /><span class="slider" /></label>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">On startup open</div>
+                    <div class="setting-hint">Applies next load. Home only keeps the tab bar clean.</div>
+                  </div>
+                  <select id="startupTabsSelect" class="select-input" onchange="updateSetting('startupHomeOnly', this.value === 'homeonly')">
+                    <option value="homeonly">Home only</option>
+                    <option value="all">All built-in tabs</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             
@@ -636,6 +705,69 @@
         </div>
       </section>
     </main>
+  </div>
+
+  
+  <div class="tab-cloak-overlay" id="tabCloakOverlay" hidden="">
+    <div class="drive-app" id="driveApp">
+      <header class="drive-topbar">
+        <div class="drive-brand"><img class="drive-logo" src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png" alt="" /><span>Drive</span></div>
+        <div class="drive-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg><span>Search in Drive</span></div>
+        <div class="drive-top-actions">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" /></svg>
+          <span class="drive-avatar">A</span>
+        </div>
+      </header>
+      <div class="drive-body">
+        <aside class="drive-sidebar">
+          <button class="drive-new-btn" type="button"><span class="drive-plus">+</span> New</button>
+          <nav class="drive-nav">
+            <div class="drive-nav-item active"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span>My Drive</span></div>
+            <div class="drive-nav-item"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg><span>Computers</span></div>
+            <div class="drive-nav-item"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5" /><circle cx="17.5" cy="9" r="2.5" /><path d="M17 15.2c2.5.3 4.1 2 4.7 4.8" /></svg><span>Shared drives</span></div>
+            <div class="drive-nav-item"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></svg><span>Recent</span></div>
+            <div class="drive-nav-item"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" /></svg><span>Starred</span></div>
+            <div class="drive-nav-item"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg><span>Trash</span></div>
+          </nav>
+          <div class="drive-storage">
+            <div class="drive-storage-bar"><span style="width:35%" /></div>
+            <p>5.2 GB of 15 GB used</p>
+          </div>
+        </aside>
+        <main class="drive-main">
+          <div class="drive-main-head">
+            <h2>My Drive</h2>
+            <div class="drive-view-icons">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+            </div>
+          </div>
+          <p class="drive-section-label">Folders</p>
+          <div class="drive-files">
+            <div class="drive-file"><span class="drive-file-icon folder"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><div class="drive-file-text"><div class="drive-file-name">Quarterly Reports</div><div class="drive-file-meta">Folder · 12 items</div></div></div>
+            <div class="drive-file"><span class="drive-file-icon folder"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><div class="drive-file-text"><div class="drive-file-name">Project Alpha</div><div class="drive-file-meta">Folder · 8 items</div></div></div>
+            <div class="drive-file"><span class="drive-file-icon folder"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><div class="drive-file-text"><div class="drive-file-name">Design Assets</div><div class="drive-file-meta">Folder · 23 items</div></div></div>
+          </div>
+          <p class="drive-section-label">Files</p>
+          <div class="drive-files">
+            <div class="drive-file"><span class="drive-file-icon doc"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M6 2h8l4 4v16H6z" /></svg></span><div class="drive-file-text"><div class="drive-file-name">Meeting Notes</div><div class="drive-file-meta">Document · Edited today</div></div></div>
+            <div class="drive-file"><span class="drive-file-icon sheet"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M6 2h8l4 4v16H6z" /></svg></span><div class="drive-file-text"><div class="drive-file-name">Budget 2026</div><div class="drive-file-meta">Spreadsheet · Edited yesterday</div></div></div>
+            <div class="drive-file"><span class="drive-file-icon slides"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M6 2h8l4 4v16H6z" /></svg></span><div class="drive-file-text"><div class="drive-file-name">Presentation</div><div class="drive-file-meta">Presentation · Edited Dec 9</div></div></div>
+            <div class="drive-file"><span class="drive-file-icon pdf"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M6 2h8l4 4v16H6z" /></svg></span><div class="drive-file-text"><div class="drive-file-name">Resume.pdf</div><div class="drive-file-meta">PDF · Edited Dec 2</div></div></div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div class="generic-cloak" id="genericCloak" hidden="">
+      <header class="generic-cloak-top"><span id="genericCloakName">Google Classroom</span></header>
+      <div class="generic-cloak-body">
+        <h2 class="generic-cloak-title" id="genericCloakTitle">Google Classroom</h2>
+        <div class="skel skel-wide" />
+        <div class="skel" />
+        <div class="skel" />
+        <div class="skel skel-short" />
+      </div>
+    </div>
   </div>
 
   
