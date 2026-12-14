@@ -653,7 +653,11 @@
       setStatus('Initializing proxy...', 'warn');
       // Register SW
       if ('serviceWorker' in navigator) {
-        const swUrl = BASE + 'sw.js';
+        // Cache-busting query: forces browsers/CDNs holding an older broken
+        // worker to fetch this script fresh (SW update checks are otherwise
+        // throttled by long HTTP cache lifetimes). Bump when sw.js changes
+        // in a way existing clients must pick up immediately.
+        const swUrl = BASE + 'sw.js?v=2';
         await navigator.serviceWorker.register(swUrl, { scope: BASE });
         await navigator.serviceWorker.ready;
       } else {
