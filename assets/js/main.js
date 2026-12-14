@@ -39,7 +39,7 @@
   ];
 
   const SEARCH_ENGINES = [
-    { name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
+    { name: 'DuckDuckGo (default)', url: 'https://duckduckgo.com/?q=' },
     { name: 'Google', url: 'https://www.google.com/search?q=' },
     { name: 'Bing', url: 'https://www.bing.com/search?q=' },
     { name: 'Brave', url: 'https://search.brave.com/search?q=' },
@@ -149,6 +149,7 @@
       merged.wispMigratedV2 = true;
     }
     if (!THEMES.some(t => t.id === merged.theme)) merged.theme = DEFAULTS.theme;
+    if (!SEARCH_ENGINES.some(s => s.url === merged.searchEngine)) merged.searchEngine = DEFAULTS.searchEngine;
     return merged;
   }
   function saveSettings() { saveJSON(SETTINGS_KEY, settings); }
@@ -172,7 +173,7 @@
     if (/^sulfuric:\/\//i.test(v)) return v;
     if (/^https?:\/\//i.test(v)) return v;
     if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+/.test(v) && !v.includes(' ')) return 'https://' + v;
-    return settings.searchEngine + encodeURIComponent(v);
+    return (settings.searchEngine || DEFAULTS.searchEngine) + encodeURIComponent(v);
   }
   function shortHost(url) { try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; } }
   function faviconFor(url) {
@@ -447,6 +448,32 @@
     showToast(`Theme: ${next.name}`);
   }
   window.toggleThemeQuick = toggleThemeQuick;
+
+  // Fullscreen the whole website (the framed app window). In index.svg
+  // the app lives inside a foreignObject, so fall back to the document
+  // element (the SVG root) if the app element refuses.
+  function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+        return;
+      }
+      const app = document.querySelector('.app');
+      const attempt = (el) => {
+        if (!el || typeof el.requestFullscreen !== 'function') return Promise.reject(new Error('no fs'));
+        return el.requestFullscreen();
+      };
+      attempt(app).catch(() => attempt(document.documentElement).catch(() => {}));
+    } catch (e) {
+      try { document.documentElement.requestFullscreen(); } catch {}
+    }
+  }
+  window.toggleFullscreen = toggleFullscreen;
+
+  function syncFullscreenState() {
+    bodyEl()?.classList.toggle('is-fullscreen', !!document.fullscreenElement);
+  }
+  document.addEventListener('fullscreenchange', syncFullscreenState);
   // ---------- Settings UI ----------
   function updateSetting(key, value) {
     settings[key] = value;

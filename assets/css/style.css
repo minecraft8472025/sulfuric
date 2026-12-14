@@ -251,7 +251,7 @@ a { color: var(--accent); }
 }
 .search-input::placeholder { color: #7f8aa8; }
 .search-go {
-  padding: 12px 20px; border-radius: 10px; border: none;
+  padding: 12px 20px; border-radius: 999px; border: none;
   background: linear-gradient(135deg, var(--accent), var(--accent2));
   color: #081018; font-weight: 800; font-size: 0.9rem;
   transition: all var(--transition); white-space: nowrap;
@@ -414,7 +414,9 @@ a { color: var(--accent); }
 .nav-controls { display: flex; align-items: center; gap: 6px; }
 .address-shell { flex: 1; padding: 4px 4px 4px 14px; border-radius: 999px; }
 .address-shell .search-input { padding: 10px 0; font-size: 0.88rem; }
-.address-shell .search-go { padding: 10px 16px; }
+.address-shell .search-go { padding: 9px 18px; border-radius: 999px; align-self: stretch; display: flex; align-items: center; }
+.address-shell { align-items: stretch; }
+.address-shell .search-input { align-self: center; }
 
 .proxy-frame-wrap { position: relative; flex: 1; min-height: 0; background: #0a0a10; }
 .proxy-empty {
@@ -675,6 +677,12 @@ a { color: var(--accent); }
 .nav-icon svg { display: block; margin: 0 auto; }
 .sidebar-ghost svg { flex-shrink: 0; }
 .icon-btn svg { display: block; }
+/* Fullscreen toggle icons + borderless full-window mode */
+.icon-btn .fs-exit { display: none; }
+body.is-fullscreen .icon-btn .fs-enter { display: none; }
+body.is-fullscreen .icon-btn .fs-exit { display: block; }
+.app:fullscreen { margin: 0; height: 100%; width: 100%; border-radius: 0; border: none; }
+body.is-fullscreen .app { margin: 0; height: 100%; border-radius: 0; border: none; }
 .settings-nav-btn svg { vertical-align: -3px; margin-right: 2px; }
 
 /* New Tab page (sulfuric://newtab) */
@@ -714,7 +722,7 @@ body.theme-interstellar .sidebar { background: linear-gradient(180deg, rgba(255,
 /* Main omnibox (the one address bar, in the toolbar under the tab bar) */
 .browser-nav-controls { gap: 6px; flex-shrink: 0; }
 .omnibox-shell { flex: 1; min-width: 0; }
-.omnibox-lock { color: var(--muted); display: flex; flex-shrink: 0; }
+.omnibox-lock { color: var(--muted); display: flex; align-items: center; flex-shrink: 0; }
 
 /* Particle settings controls */
 .range-wrap { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
