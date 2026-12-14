@@ -231,7 +231,16 @@ a { color: var(--accent); }
   filter: drop-shadow(0 0 18px rgba(var(--accent-rgb),0.2));
 }
 .hero-desc {
-  font-size: 1.02rem; line-height: 1.75; color: var(--muted); max-width: 640px; margin: 0 0 24px;
+  font-size: 1.02rem; line-height: 1.75; color: var(--muted); max-width: 640px; margin: 0 0 14px;
+}
+.motd {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin: 0 0 22px; max-width: 640px;
+}
+.motd-label {
+  font-size: 0.64rem; font-weight: 800; letter-spacing: 0.1em; color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb),0.35); background: rgba(var(--accent-rgb),0.1);
+  padding: 3px 9px; border-radius: 999px; flex-shrink: 0;
 }
 .hero-search { max-width: 680px; margin-bottom: 18px; }
 .search-shell {

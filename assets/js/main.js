@@ -442,6 +442,33 @@
   }
   window.openSettingsTo = openSettingsTo;
 
+  // Message of the day: motd.txt in the repo root wins when present;
+  // otherwise show a simple tip that rotates once per day.
+  function renderMotd() {
+    const el = $('motdText');
+    if (!el) return;
+    const tips = [
+      'Tip: press the + in the tab bar to open a new tab.',
+      'Tip: games open right in the proxy — just click one.',
+      `Tip: press ${settings.panicKey || '`'} to jump to your panic page.`,
+      'Tip: switch away from this tab and it hides behind a fake Drive page.',
+      'Tip: the expand button in the top bar makes Sulfuric full screen.',
+      'Tip: type a web address in the bar at the top to open it here.',
+      'Tip: type sulfuric://games in the top bar to jump straight to Games.'
+    ];
+    const now = new Date();
+    const day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    el.textContent = tips[day % tips.length];
+    fetch(BASE + 'motd.txt', { cache: 'no-store' })
+      .then(r => (r.ok ? r.text() : ''))
+      .then(t => {
+        t = (t || '').trim();
+        if (t) el.textContent = t.slice(0, 300);
+      })
+      .catch(() => {});
+  }
+  window.renderMotd = renderMotd;
+
   function updateClock() {
     const d = new Date();
     $('clock').textContent = d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
@@ -1641,6 +1668,7 @@
     renderRecents();
     renderApps();
     updateClock();
+    renderMotd();
     setInterval(updateClock, 1000*15);
     setupCursorGlow();
     // default to UV if scramjet didn't load (more reliable on static hosts)
