@@ -142,7 +142,7 @@
     // Wisp migration: the old defaults (RHW unreachable, Mercury rejects
     // WebSocket handshakes from the cdn.jsdelivr.net origin) break proxied
     // loads when the site runs on jsDelivr. Anura accepts that origin.
-    if (!merged.wispMigratedV2) {
+    if (!s.wispMigratedV2) {
       if (merged.wispUrl === 'wss://wisp.rhw.one/' || merged.wispUrl === 'wss://wisp.mercurywork.shop/') {
         merged.wispUrl = 'wss://anura.pro/wisp/';
       }
