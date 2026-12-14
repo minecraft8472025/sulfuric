@@ -18,7 +18,7 @@ export const DEFAULT_SETTINGS = {
   },
   engine: 'scramjet', // 'scramjet' | 'ultraviolet'
   searchEngine: 'https://duckduckgo.com/?q=',
-  wispUrl: 'wss://wisp.rhw.one/',
+  wispUrl: 'wss://wisp.mercurywork.shop/',
   wispPresets: [
     'wss://wisp.rhw.one/',
     'wss://wisp.mercurywork.shop/',

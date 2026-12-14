@@ -14,7 +14,7 @@
     customTheme: { bg:'#0a0a12', bg2:'#121225', bg3:'#181833', surface:'#171733', surface2:'#1d1d3a', text:'#eef2ff', muted:'#9bb0d0', accent:'#00ff00', accent2:'#0000ff', glow:'#00ff66' },
     engine: 'ultraviolet', // ultraviolet | scramjet (uv more reliable default)
     searchEngine: 'https://duckduckgo.com/?q=',
-    wispUrl: 'wss://wisp.rhw.one/',
+    wispUrl: 'wss://wisp.mercurywork.shop/',
     autoCloak: false,
     confirmLeave: false,
     panicKey: '`',
@@ -98,7 +98,7 @@
     { id:'sea', name:'Sea', desc:'Teal ocean', colors:{ bg:'#091417',bg2:'#112327',bg3:'#18343a',surface:'#0f1f23',surface2:'#173136',text:'#eafcff',muted:'#a8cfd6',accent:'#4fd6e2',accent2:'#2fb8c8',glow:'#7aeaf3',accentRgb:'79,214,226',accent2Rgb:'47,184,200' } },
     { id:'violet', name:'Violet', desc:'Deep violet', colors:{ bg:'#120d1b',bg2:'#1f1630',bg3:'#2f2147',surface:'#1a1329',surface2:'#2a1f40',text:'#f3edff',muted:'#c2b2df',accent:'#9b6dff',accent2:'#c05dff',glow:'#b78aff',accentRgb:'155,109,255',accent2Rgb:'192,93,255' } },
     { id:'dunes', name:'Dunes', desc:'Sandy warm', colors:{ bg:'#16130e',bg2:'#262118',bg3:'#383021',surface:'#201b14',surface2:'#322b1f',text:'#fbf5e8',muted:'#d0c4a7',accent:'#e2c07a',accent2:'#d49a5a',glow:'#f0d08e',accentRgb:'226,192,122',accent2Rgb:'212,154,90' } },
-    { id:'interstellar', name:'Interstellar', desc:'Space cyan/purple (Interstellar vibe)', colors:{ bg:'#050816',bg2:'#0b1026',bg3:'#151b3a',surface:'#0c1228',surface2:'#151d40',text:'#eef3ff',muted:'#9aa8d1',accent:'#7c5cff',accent2:'#00d4ff',glow:'#8a7dff',accentRgb:'124,92,255',accent2Rgb:'0,212,255' } },
+    { id:'interstellar', name:'Interstellar', desc:'Monochrome starfield (gointerstellar.app)', colors:{ bg:'#171717',bg2:'#1f1f1f',bg3:'#2a2a2a',surface:'#222222',surface2:'#2e2e2e',text:'#ffffff',muted:'#a8a8a8',accent:'#ffffff',accent2:'#9fb4c8',glow:'#ffffff',accentRgb:'255,255,255',accent2Rgb:'159,180,200' } },
     { id:'lucide', name:'Lucide', desc:'Clean dark blue (Lucide vibe)', colors:{ bg:'#0f1115',bg2:'#171a21',bg3:'#21262f',surface:'#16191f',surface2:'#20252e',text:'#f3f6fb',muted:'#a8b3c7',accent:'#7aa2ff',accent2:'#a78bfa',glow:'#8fb2ff',accentRgb:'122,162,255',accent2Rgb:'167,139,250' } },
     { id:'dark', name:'Dark', desc:'Simple dark', colors:{ bg:'#0f1115',bg2:'#171a20',bg3:'#222733',surface:'#161a22',surface2:'#202633',text:'#f2f5fa',muted:'#a7b1c4',accent:'#7dd3fc',accent2:'#60a5fa',glow:'#7dd3fc',accentRgb:'125,211,252',accent2Rgb:'96,165,250' } },
     { id:'light', name:'Light', desc:'Clean light mode', colors:{ bg:'#f4f7fb',bg2:'#eaf0f8',bg3:'#dde7f3',surface:'#ffffff',surface2:'#f2f7fc',text:'#172033',muted:'#5e6f8a',accent:'#2563eb',accent2:'#0ea5a4',glow:'#60a5fa',accentRgb:'37,99,235',accent2Rgb:'14,165,164' } },
@@ -159,6 +159,7 @@
   function normalizeUrl(input) {
     const v = input.trim();
     if (!v) return '';
+    if (/^sulfuric:\/\//i.test(v)) return v;
     if (/^https?:\/\//i.test(v)) return v;
     if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+/.test(v) && !v.includes(' ')) return 'https://' + v;
     return settings.searchEngine + encodeURIComponent(v);
@@ -209,6 +210,11 @@
     r.style.setProperty('--accent-rgb', c.accentRgb || hexToRgbTriplet(c.accent));
     r.style.setProperty('--accent2-rgb', c.accent2Rgb || hexToRgbTriplet(c.accent2));
     bodyEl()?.classList.toggle('light-theme', theme.id === 'light');
+    const bel = bodyEl();
+    if (bel) {
+      [...bel.classList].forEach(c => { if (c.startsWith('theme-')) bel.classList.remove(c); });
+      bel.classList.add('theme-' + theme.id);
+    }
     settings.theme = theme.id;
     saveSettings();
     renderThemeGrid();
@@ -329,8 +335,17 @@
     const m = raw.match(/^sulfuric:\/\/(home|games|apps|settings|newtab|proxy)$/i);
     if (m) {
       const p = m[1].toLowerCase();
-      if (p === 'newtab' || p === 'proxy') openBrowserTab();
-      else showPage(p);
+      if (p === 'newtab') {
+        // Stay in this tab: turn it back into a New Tab page.
+        if (activePageTab === 'browser') proxyHome(); else openBrowserTab();
+      } else if (p === 'proxy') {
+        if (activePageTab !== 'browser') openBrowserTab();
+      } else if (activePageTab === 'browser') {
+        // Stay in this tab: it morphs into the built-in page.
+        morphToBuiltIn(p);
+      } else {
+        showPage(p);
+      }
       return;
     }
     if (activePageTab === 'browser') { proxyNavigate(raw); return; }
@@ -339,6 +354,22 @@
     else createProxyTab(raw);
   }
   window.omniboxGo = omniboxGo;
+
+  // Navigating to a sulfuric:// built-in page from inside a browser tab
+  // transforms that tab into the built-in page (same tab, new content),
+  // rather than activating a different tab.
+  function morphToBuiltIn(p) {
+    const id = activeTabId;
+    if (id) {
+      const idx = tabs.findIndex(t => t.id === id);
+      if (idx >= 0) tabs.splice(idx, 1);
+      getTabEl(id)?.remove();
+      getFrame(id)?.remove();
+      activeTabId = tabs.length ? tabs[tabs.length - 1].id : null;
+    }
+    showPage(p);
+  }
+  window.morphToBuiltIn = morphToBuiltIn;
 
   function openBrowserTab(initialUrl) {
     return createProxyTab(initialUrl || undefined);
@@ -935,6 +966,12 @@
     if (nt) nt.innerHTML = q.innerHTML;
   }
   function openQuick(url) {
+    if (/^sulfuric:\/\//i.test(url)) {
+      const inp = $('proxyAddress');
+      if (inp) inp.value = url;
+      omniboxGo();
+      return;
+    }
     openLinkInBrowser(url);
   }
   window.__openQuick = openQuick;
